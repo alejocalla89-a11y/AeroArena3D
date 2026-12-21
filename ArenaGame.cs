@@ -725,6 +725,7 @@ internal sealed class ArenaGame : Game
 
     protected override void Draw(GameTime gameTime)
     {
+        Program.FirstFrameRendered = true;
         GraphicsDevice.Clear(Rgb(6, 12, 24));
         GraphicsDevice.DepthStencilState = DepthStencilState.Default;
         GraphicsDevice.BlendState = BlendState.Opaque;
