@@ -92,6 +92,7 @@ internal sealed partial class FullFlightGame : Game
             SyncOnlineBackfillBots();
         }
         SpawnPlayerAtCarrierSlot(0);
+        if (gameType == OnlineGameType.PvpOpenMap) PrepareQualityNetworkScenario();
     }
 
     private void StartOnlineJoin(string hostIp)
@@ -375,6 +376,7 @@ internal sealed partial class FullFlightGame : Game
         if (owner is null || owner.IsPlayer)
             return;
         shots.Add(new FlightShot(owner, ev.Position, ev.Direction, ev.Speed, ev.Range, ev.Color, IsOnlinePvp ? ev.Damage : 0) { IsNetworkReplica = true });
+        if (ev.OwnerSlot >= NetworkSession.BotSlotBase) qualityBotShots++;
         audio?.PlayEnemyShot(ev.Position);
     }
 

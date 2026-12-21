@@ -990,6 +990,7 @@ internal sealed partial class FullFlightGame : Game
                 }
             }
             muzzleFlashRemaining = 0.068f;
+            qualityPlayerShots++;
             audio?.PlayPlayerShot();
             return;
         }
@@ -1002,6 +1003,7 @@ internal sealed partial class FullFlightGame : Game
             Color.Lerp(profile.Color, Rgb(255, 231, 186), 0.45f), profile.Damage));
         if (IsOnlineHost && onlineBackfillBots.Contains(owner))
         {
+            qualityBotShots++;
             NotifyNetworkShot(owner, enemyMuzzle, direction, profile.ShotSpeed, profile.ShotRange, profile.Damage,
                 Color.Lerp(profile.Color, Rgb(255, 231, 186), 0.45f));
         }
@@ -1010,10 +1012,12 @@ internal sealed partial class FullFlightGame : Game
 
     private void ClampToWorld(Aircraft ship)
     {
+        Vector3 original = ship.Position;
         ship.Position = new Vector3(
             MathHelper.Clamp(ship.Position.X, -WorldHalfSize, WorldHalfSize),
             MathHelper.Clamp(ship.Position.Y, MinimumAltitude, MaximumAltitude),
             MathHelper.Clamp(ship.Position.Z, -WorldHalfSize, WorldHalfSize));
+        if (ship.IsPlayer && ship.Position != original) qualityBoundaryHits++;
     }
 
     private static bool IsMountainPositionClear(Vector3 position, float clearance) =>

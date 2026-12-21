@@ -558,6 +558,7 @@ internal sealed partial class FullFlightGame : Game
 
     protected override void Draw(GameTime gameTime)
     {
+        WriteQualityState();
         double frameTime = frameClock.Elapsed.TotalSeconds;
         double frameSeconds = frameTime - lastFrameTime;
         lastFrameTime = frameTime;

@@ -250,6 +250,7 @@ internal sealed partial class FullFlightGame : Game
     private void StartGame()
     {
         Restart();
+        PrepareQualityBoundaryScenario();
         menuScreen = MenuScreen.Playing;
         flightPointerMode = false;
         IsMouseVisible = false;
