@@ -59,7 +59,8 @@ internal sealed class ArenaGame : Game
         {
             PreferredBackBufferWidth = 1280,
             PreferredBackBufferHeight = 800,
-            PreferMultiSampling = true,
+            // Some Linux drivers cannot create a multisampled window framebuffer.
+            PreferMultiSampling = !OperatingSystem.IsLinux(),
             SynchronizeWithVerticalRetrace = true
         };
         Content.RootDirectory = "Content";

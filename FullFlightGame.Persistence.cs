@@ -11,9 +11,7 @@ internal sealed partial class FullFlightGame : Game
 {    private static Color Rgb(byte r, byte g, byte b) => new(r, g, b);
     private static Color Rgba(byte r, byte g, byte b, byte a) => new(r, g, b, a);
 
-    private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "AeroArena3D", "settings.json");
+    private static string SettingsPath => Path.Combine(Program.DataDirectory, "settings.json");
 
     private void ApplySavedSettings()
     {

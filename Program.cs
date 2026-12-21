@@ -1,12 +1,14 @@
 using Microsoft.Xna.Framework;
+using System.Runtime.InteropServices;
 
 namespace AeroArena3D;
 
 internal static class Program
 {
-    private static string CrashLogPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "AeroArena3D", "crash.log");
+    internal static string DataDirectory => Environment.GetEnvironmentVariable("AEROARENA_DATA_DIR")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AeroArena3D");
+
+    private static string CrashLogPath => Path.Combine(DataDirectory, "crash.log");
 
     private static void LogFatalException(string source, Exception? ex)
     {
@@ -23,7 +25,7 @@ internal static class Program
     }
 
     [STAThread]
-    private static void Main(string[] args)
+    private static int Main(string[] args)
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             LogFatalException("UnhandledException", e.ExceptionObject as Exception);
@@ -35,15 +37,34 @@ internal static class Program
 
         try
         {
+            ConfigureSoftwareRenderer(args);
             using Game game = args.Any(argument =>
                 string.Equals(argument, "--classic", StringComparison.OrdinalIgnoreCase))
                 ? new ArenaGame()
                 : new FullFlightGame();
             game.Run();
+            return 0;
         }
         catch (Exception ex)
         {
             LogFatalException("MainLoop", ex);
+            return 1;
         }
+    }
+
+    private static void ConfigureSoftwareRenderer(string[] args)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        bool requested = args.Contains("--software-renderer", StringComparer.OrdinalIgnoreCase)
+            || Environment.GetEnvironmentVariable("AEROARENA_SOFTWARE_RENDERER") == "1"
+            || (Environment.GetEnvironmentVariable("SESSIONNAME")?.StartsWith("RDP-", StringComparison.OrdinalIgnoreCase) ?? false);
+        if (!requested) return;
+        string folder = Path.Combine(AppContext.BaseDirectory, "SoftwareRenderer");
+        string library = Path.Combine(folder, "opengl32.dll");
+        if (!File.Exists(library)) return;
+        NativeLibrary.Load(Path.Combine(folder, "libgallium_wgl.dll"));
+        Environment.SetEnvironmentVariable("SDL_OPENGL_LIBRARY", library);
+        Environment.SetEnvironmentVariable("GALLIUM_DRIVER", "llvmpipe");
+        Environment.SetEnvironmentVariable("LIBGL_ALWAYS_SOFTWARE", "true");
     }
 }

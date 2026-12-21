@@ -266,7 +266,8 @@ internal sealed partial class FullFlightGame : Game
             PreferredBackBufferWidth = 1280,
             PreferredBackBufferHeight = 720,
             HardwareModeSwitch = false,
-            PreferMultiSampling = true,
+            // Some Linux drivers cannot create a multisampled window framebuffer.
+            PreferMultiSampling = !OperatingSystem.IsLinux(),
             SynchronizeWithVerticalRetrace = true
         };
         Content.RootDirectory = "Content";
