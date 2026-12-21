@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AeroArena3D", "AeroArena3D.csproj", "{8B6CC62E-8C9B-4398-A3D0-60BFBBD9A227}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AeroArena3D.Shared", "Shared\AeroArena3D.Shared.csproj", "{A3A98E3D-5C79-4D26-B2B9-E11AB1573619}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AeroArena3D.Server", "Server\AeroArena3D.Server.csproj", "{62CDA060-9EB9-4930-B76B-D05E9B0A705F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8B6CC62E-8C9B-4398-A3D0-60BFBBD9A227}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B6CC62E-8C9B-4398-A3D0-60BFBBD9A227}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B6CC62E-8C9B-4398-A3D0-60BFBBD9A227}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B6CC62E-8C9B-4398-A3D0-60BFBBD9A227}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3A98E3D-5C79-4D26-B2B9-E11AB1573619}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3A98E3D-5C79-4D26-B2B9-E11AB1573619}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3A98E3D-5C79-4D26-B2B9-E11AB1573619}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3A98E3D-5C79-4D26-B2B9-E11AB1573619}.Release|Any CPU.Build.0 = Release|Any CPU
+		{62CDA060-9EB9-4930-B76B-D05E9B0A705F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62CDA060-9EB9-4930-B76B-D05E9B0A705F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62CDA060-9EB9-4930-B76B-D05E9B0A705F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62CDA060-9EB9-4930-B76B-D05E9B0A705F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
