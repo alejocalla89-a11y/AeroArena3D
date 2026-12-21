@@ -5,20 +5,20 @@ using Microsoft.Xna.Framework;
 
 namespace AeroArena3D;
 
-internal enum OnlineRole
+public enum OnlineRole
 {
     Offline = 0,
     Host = 1,
     Client = 2
 }
 
-internal enum OnlineGameType : byte
+public enum OnlineGameType : byte
 {
     CoopBosses = 0,
     PvpOpenMap = 1
 }
 
-internal enum PacketType : byte
+public enum PacketType : byte
 {
     JoinRequest = 1,
     JoinAccept = 2,
@@ -28,10 +28,25 @@ internal enum PacketType : byte
     DeployFlares = 6,
     DamageEvent = 7,
     BossSync = 8,
-    Disconnect = 9
+    Disconnect = 9,
+    RoomState = 10,
+    BotState = 11
 }
 
-internal struct RemotePlayerSnapshot
+public struct BotSnapshot
+{
+    public int Role;
+    public Vector3 Position;
+    public Vector3 Velocity;
+    public float Yaw;
+    public float Pitch;
+    public float Roll;
+    public int Hull;
+    public int MaxHull;
+    public bool Alive;
+}
+
+public struct RemotePlayerSnapshot
 {
     public int Slot;
     public int DesignIndex;
@@ -48,7 +63,7 @@ internal struct RemotePlayerSnapshot
     public string Name;
 }
 
-internal struct BossSyncSnapshot
+public struct BossSyncSnapshot
 {
     public int MissionIndex;
     public int CampaignPhaseInt;
@@ -66,7 +81,7 @@ internal struct BossSyncSnapshot
     public float BossActiveSpecialTimer;
 }
 
-internal struct NetShotEvent
+public struct NetShotEvent
 {
     public int OwnerSlot;
     public Vector3 Position;
@@ -77,15 +92,15 @@ internal struct NetShotEvent
     public Color Color;
 }
 
-internal struct NetMissileEvent
+public struct NetMissileEvent
 {
     public int OwnerSlot;
     public Vector3 Position;
     public Vector3 Direction;
-    public int TargetSlot; // -1 = Boss, 0..5 = Player slot
+    public int TargetSlot; // -1 = Boss; player or bot slot otherwise.
 }
 
-internal struct NetDamageEvent
+public struct NetDamageEvent
 {
     public int AttackerSlot;
     public bool TargetIsBoss;
@@ -94,14 +109,14 @@ internal struct NetDamageEvent
 }
 
 /// <summary>
-/// Lightweight non-blocking UDP Listen-Server / Client networking engine for up to 6 players
-/// (Coop Boss Campaign & Open-Map PvP). Zero external dependencies; runs safely on the main game thread.
+/// Non-blocking UDP transport for clients, graphical hosts and dedicated servers.
+/// Drive Poll from a single game or server thread.
 /// </summary>
-internal sealed class NetworkSession : IDisposable
+public sealed class NetworkSession : IDisposable
 {
     public const int DefaultPort = 27015;
     public const int MaxPlayers = 6;
-    private const float PeerTimeoutSeconds = 8.0f;
+    public const int BotSlotBase = 32;
 
     private sealed class PeerInfo
     {
@@ -118,15 +133,31 @@ internal sealed class NetworkSession : IDisposable
     private IPEndPoint? hostEndPoint;
     private float localClock;
     private float joinRetryTimer;
+    private int roomHumanCount;
+    private int roomMinimumParticipants;
+    private int roomMaximumParticipants;
+    private uint roomSequence;
+    private uint receivedRoomSequence;
+    private float lastHostPacketTime;
     private string pendingName = "PILOTO";
     private int pendingDesign;
 
+    public NetworkSession(NetworkConfiguration? configuration = null)
+    {
+        Configuration = (configuration ?? NetworkConfiguration.FromEnvironment()).Validate();
+        ResetRoomMetadata();
+    }
+
+    public NetworkConfiguration Configuration { get; }
+    public bool IsDedicatedServer { get; private set; }
+    public int MinimumParticipants => Role == OnlineRole.Host ? Configuration.MinimumParticipants : roomMinimumParticipants;
+    public int MaximumParticipants => Role == OnlineRole.Host ? Configuration.MaximumParticipants : roomMaximumParticipants;
     public OnlineRole Role { get; private set; } = OnlineRole.Offline;
     public OnlineGameType GameType { get; private set; } = OnlineGameType.CoopBosses;
     public int LocalSlot { get; private set; }
     public bool Connected { get; private set; }
     public string StatusMessage { get; private set; } = "DESCONECTADO";
-    public int ConnectedPlayerCount => Role == OnlineRole.Offline ? 1 : (Role == OnlineRole.Host ? 1 + peersBySlot.Count : (Connected ? Math.Max(2, 1 + peersBySlot.Count) : 1));
+    public int ConnectedPlayerCount => Role == OnlineRole.Host ? peersBySlot.Count + (IsDedicatedServer ? 0 : 1) : roomHumanCount;
 
     // Events drained each frame by FullFlightGame.Multiplayer.cs
     public event Action<int, OnlineGameType, int>? OnClientAccepted;
@@ -137,6 +168,8 @@ internal sealed class NetworkSession : IDisposable
     public event Action<int, Vector3, Vector3>? OnFlaresReceived;
     public event Action<NetDamageEvent>? OnDamageReceived;
     public event Action<BossSyncSnapshot>? OnBossSyncReceived;
+    public event Action<BotSnapshot[]>? OnRoomStateReceived;
+    public event Action? OnHostDisconnected;
 
     public static string GetLocalIPv4Summary()
     {
@@ -167,25 +200,27 @@ internal sealed class NetworkSession : IDisposable
         return ips.Count > 0 ? string.Join("  /  ", ips.Take(2)) : "127.0.0.1";
     }
 
-    public bool StartHost(OnlineGameType type, int port = DefaultPort)
+    public bool StartHost(OnlineGameType type, int? port = null, bool dedicated = false)
     {
         Stop();
         try
         {
-            udp = new UdpClient(port);
+            int listenPort = port ?? Configuration.Port;
+            udp = new UdpClient(listenPort);
             udp.Client.Blocking = false;
             Role = OnlineRole.Host;
+            IsDedicatedServer = dedicated;
             GameType = type;
             LocalSlot = 0;
             Connected = true;
             localClock = 0f;
-            StatusMessage = $"SALA ACTIVA EN PUERTO {port}";
+            StatusMessage = $"SALA ACTIVA EN PUERTO {listenPort}";
             return true;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"ERROR AL CREAR SALA: {ex.Message}";
             Stop();
+            StatusMessage = $"ERROR AL CREAR SALA: {ex.Message}";
             return false;
         }
     }
@@ -200,7 +235,7 @@ internal sealed class NetworkSession : IDisposable
                 IPAddress[] resolved = Dns.GetHostAddresses(hostAddress.Trim());
                 ip = resolved.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
             }
-            if (ip is null)
+            if (ip is null || ip.AddressFamily != AddressFamily.InterNetwork)
             {
                 StatusMessage = "IP INVALIDA";
                 return false;
@@ -222,15 +257,15 @@ internal sealed class NetworkSession : IDisposable
         }
         catch (Exception ex)
         {
-            StatusMessage = $"ERROR AL CONECTAR: {ex.Message}";
             Stop();
+            StatusMessage = $"ERROR AL CONECTAR: {ex.Message}";
             return false;
         }
     }
 
     public void Stop()
     {
-        if (udp is not null && Role != OnlineRole.Offline)
+        if (udp is not null && (Role == OnlineRole.Host || (Role == OnlineRole.Client && Connected)))
         {
             try
             {
@@ -253,7 +288,34 @@ internal sealed class NetworkSession : IDisposable
         hostEndPoint = null;
         Role = OnlineRole.Offline;
         Connected = false;
+        StatusMessage = "DESCONECTADO";
         LocalSlot = 0;
+        ResetRoomMetadata();
+        roomSequence = 0;
+        receivedRoomSequence = 0;
+        lastHostPacketTime = 0;
+        localClock = 0;
+        joinRetryTimer = 0;
+    }
+
+    private void ResetRoomMetadata()
+    {
+        IsDedicatedServer = false;
+        roomHumanCount = 0;
+        roomMinimumParticipants = Configuration.MinimumParticipants;
+        roomMaximumParticipants = Configuration.MaximumParticipants;
+    }
+
+    private void BeginReconnect()
+    {
+        if (Role != OnlineRole.Client || !Connected) return;
+        Connected = false;
+        LocalSlot = -1;
+        roomHumanCount = 0;
+        receivedRoomSequence = 0;
+        joinRetryTimer = 0;
+        StatusMessage = "SERVIDOR DESCONECTADO. RECONECTANDO...";
+        OnHostDisconnected?.Invoke();
     }
 
     public void Poll(float delta)
@@ -263,11 +325,11 @@ internal sealed class NetworkSession : IDisposable
 
         localClock += delta;
 
-        // Client retries JoinRequest every 0.6s until accepted
+        // Client retries JoinRequest at its configured interval until accepted.
         if (Role == OnlineRole.Client && !Connected)
         {
             joinRetryTimer += delta;
-            if (joinRetryTimer >= 0.6f)
+            if (joinRetryTimer >= Configuration.ReconnectDelaySeconds)
             {
                 joinRetryTimer = 0f;
                 SendJoinRequest();
@@ -276,7 +338,7 @@ internal sealed class NetworkSession : IDisposable
 
         // Drain all pending UDP datagrams without blocking
         int safety = 0;
-        while (udp.Available > 0 && safety++ < 128)
+        while (udp is not null && udp.Available > 0 && safety++ < 128)
         {
             try
             {
@@ -293,6 +355,14 @@ internal sealed class NetworkSession : IDisposable
             {
                 return;
             }
+            catch (IOException)
+            {
+                // An incomplete or malformed datagram must not stop the game loop.
+            }
+            catch (ArgumentException)
+            {
+                // Invalid packet data is ignored.
+            }
         }
 
         // Expire timed-out peers on Host
@@ -301,12 +371,43 @@ internal sealed class NetworkSession : IDisposable
             var expired = new List<int>();
             foreach (PeerInfo peer in peersBySlot.Values)
             {
-                if (localClock - peer.LastHeardTime > PeerTimeoutSeconds)
+                if (localClock - peer.LastHeardTime > Configuration.PeerTimeoutSeconds)
                     expired.Add(peer.Slot);
             }
             foreach (int slot in expired)
                 RemovePeer(slot);
         }
+        else if (Role == OnlineRole.Client && Connected && localClock - lastHostPacketTime > Configuration.PeerTimeoutSeconds)
+        {
+            BeginReconnect();
+        }
+    }
+
+    public void SendRoomState(IReadOnlyList<BotSnapshot> bots)
+    {
+        if (Role != OnlineRole.Host || peersBySlot.Count == 0)
+            return;
+        if (bots.Count > MaximumParticipants - ConnectedPlayerCount)
+            throw new ArgumentException("La cantidad de bots excede la capacidad de la sala.", nameof(bots));
+        byte[] packet = BuildPacket(IsDedicatedServer ? PacketType.BotState : PacketType.RoomState, w =>
+        {
+            w.Write(++roomSequence);
+            w.Write((byte)ConnectedPlayerCount);
+            w.Write((byte)bots.Count);
+            foreach (BotSnapshot bot in bots)
+            {
+                w.Write((byte)bot.Role);
+                WriteVec3(w, bot.Position);
+                WriteVec3(w, bot.Velocity);
+                w.Write(bot.Yaw);
+                w.Write(bot.Pitch);
+                w.Write(bot.Roll);
+                w.Write(bot.Hull);
+                w.Write(bot.MaxHull);
+                w.Write(bot.Alive);
+            }
+        });
+        BroadcastToPeers(packet, exceptSlot: -1);
     }
 
     private void SendJoinRequest()
@@ -462,8 +563,20 @@ internal sealed class NetworkSession : IDisposable
         PacketType type = (PacketType)r.ReadByte();
         string addrKey = sender.ToString();
 
-        if (Role == OnlineRole.Host && peersByAddr.TryGetValue(addrKey, out PeerInfo? known))
+        if (Role == OnlineRole.Client)
+        {
+            if (!sender.Equals(hostEndPoint) || (!Connected && type != PacketType.JoinAccept)) return;
+            lastHostPacketTime = localClock;
+        }
+        if (Role == OnlineRole.Host && type != PacketType.JoinRequest)
+        {
+            if (!peersByAddr.TryGetValue(addrKey, out PeerInfo? known)) return;
+            // All client-originated gameplay packets begin with the sender's assigned slot.
+            if (type is not (PacketType.PlayerState or PacketType.FireShot or PacketType.FireMissile
+                or PacketType.DeployFlares or PacketType.DamageEvent or PacketType.Disconnect)) return;
+            if (data.Length < 2 || data[1] != known.Slot) return;
             known.LastHeardTime = localClock;
+        }
 
         switch (type)
         {
@@ -474,11 +587,12 @@ internal sealed class NetworkSession : IDisposable
                 if (!peersByAddr.TryGetValue(addrKey, out PeerInfo? peer))
                 {
                     int freeSlot = -1;
-                    for (int s = 1; s < MaxPlayers; s++)
+                    int highestSlot = IsDedicatedServer ? MaximumParticipants : MaximumParticipants - 1;
+                    for (int s = 1; s <= highestSlot; s++)
                     {
                         if (!peersBySlot.ContainsKey(s)) { freeSlot = s; break; }
                     }
-                    if (freeSlot < 0) return; // Room full (6/6)
+                    if (freeSlot < 0) return; // Room full.
                     peer = new PeerInfo
                     {
                         Slot = freeSlot,
@@ -501,9 +615,12 @@ internal sealed class NetworkSession : IDisposable
                     w.Write((byte)peer.Slot);
                     w.Write((byte)GameType);
                     w.Write((byte)0);
+                    w.Write(IsDedicatedServer);
+                    w.Write((byte)MinimumParticipants);
+                    w.Write((byte)MaximumParticipants);
                 });
                 SafeSend(accept, sender);
-                StatusMessage = $"SALA ACTIVA  ({ConnectedPlayerCount}/{MaxPlayers} PILOTOS)";
+                StatusMessage = $"SALA ACTIVA  ({ConnectedPlayerCount}/{MaximumParticipants} PILOTOS)";
                 break;
             }
             case PacketType.JoinAccept when Role == OnlineRole.Client:
@@ -511,11 +628,28 @@ internal sealed class NetworkSession : IDisposable
                 int assigned = r.ReadByte();
                 OnlineGameType gt = (OnlineGameType)r.ReadByte();
                 int missionIdx = r.ReadByte();
+                bool dedicated = false;
+                int minimum = 6;
+                int maximum = MaxPlayers;
+                if (ms.Position < ms.Length)
+                {
+                    dedicated = r.ReadBoolean();
+                    minimum = r.ReadByte();
+                    maximum = r.ReadByte();
+                }
+                int highestSlot = dedicated ? maximum : maximum - 1;
+                if (!Enum.IsDefined(gt) || maximum < 1 || maximum >= BotSlotBase || minimum < 1
+                    || minimum > maximum || assigned < 1 || assigned > highestSlot) return;
+                if (Connected) return; // Ignore delayed duplicate acknowledgements.
                 bool firstConnect = !Connected;
                 LocalSlot = assigned;
                 GameType = gt;
                 Connected = true;
-                StatusMessage = $"CONECTADO COMO PILOTO {LocalSlot + 1:00}";
+                IsDedicatedServer = dedicated;
+                roomMinimumParticipants = minimum;
+                roomMaximumParticipants = maximum;
+                roomHumanCount = Math.Max(roomHumanCount, dedicated ? 1 : 2);
+                StatusMessage = $"CONECTADO COMO PILOTO {LocalSlot + (IsDedicatedServer ? 0 : 1):00}";
                 if (firstConnect)
                     OnClientAccepted?.Invoke(assigned, gt, missionIdx);
                 break;
@@ -538,7 +672,7 @@ internal sealed class NetworkSession : IDisposable
                     Score = r.ReadInt32(),
                     Name = r.ReadString()
                 };
-                if (snap.Slot == LocalSlot) return;
+                if (snap.Slot == LocalSlot || !IsPlayerSlot(snap.Slot)) return;
                 OnPlayerStateReceived?.Invoke(snap);
                 if (Role == OnlineRole.Host)
                     BroadcastToPeers(data, exceptSlot: snap.Slot);
@@ -556,7 +690,7 @@ internal sealed class NetworkSession : IDisposable
                     Damage = r.ReadInt16(),
                     Color = new Color(r.ReadByte(), r.ReadByte(), r.ReadByte())
                 };
-                if (ev.OwnerSlot == LocalSlot) return;
+                if (ev.OwnerSlot == LocalSlot || !IsAircraftSlot(ev.OwnerSlot)) return;
                 OnShotReceived?.Invoke(ev);
                 if (Role == OnlineRole.Host)
                     BroadcastToPeers(data, exceptSlot: ev.OwnerSlot);
@@ -571,7 +705,8 @@ internal sealed class NetworkSession : IDisposable
                     Direction = ReadVec3(r),
                     TargetSlot = r.ReadSByte()
                 };
-                if (ev.OwnerSlot == LocalSlot) return;
+                if (ev.OwnerSlot == LocalSlot || !IsAircraftSlot(ev.OwnerSlot)
+                    || (ev.TargetSlot != -1 && !IsAircraftSlot(ev.TargetSlot))) return;
                 OnMissileReceived?.Invoke(ev);
                 if (Role == OnlineRole.Host)
                     BroadcastToPeers(data, exceptSlot: ev.OwnerSlot);
@@ -582,7 +717,7 @@ internal sealed class NetworkSession : IDisposable
                 int slot = r.ReadByte();
                 Vector3 pos = ReadVec3(r);
                 Vector3 vel = ReadVec3(r);
-                if (slot == LocalSlot) return;
+                if (slot == LocalSlot || !IsAircraftSlot(slot)) return;
                 OnFlaresReceived?.Invoke(slot, pos, vel);
                 if (Role == OnlineRole.Host)
                     BroadcastToPeers(data, exceptSlot: slot);
@@ -597,6 +732,7 @@ internal sealed class NetworkSession : IDisposable
                     TargetSlot = r.ReadByte(),
                     Damage = r.ReadInt16()
                 };
+                if (!IsAircraftSlot(ev.AttackerSlot) || (!ev.TargetIsBoss && !IsAircraftSlot(ev.TargetSlot))) return;
                 OnDamageReceived?.Invoke(ev);
                 if (Role == OnlineRole.Host)
                     BroadcastToPeers(data, exceptSlot: ev.AttackerSlot);
@@ -629,12 +765,49 @@ internal sealed class NetworkSession : IDisposable
                 int slot = r.ReadByte();
                 if (Role == OnlineRole.Host)
                     RemovePeer(slot);
-                else
+                else if (slot == 0)
+                {
+                    BeginReconnect();
+                }
+                else if (IsPlayerSlot(slot))
                     OnPlayerDisconnected?.Invoke(slot);
+                break;
+            }
+            case PacketType.RoomState when Role == OnlineRole.Client && Connected && !IsDedicatedServer:
+            case PacketType.BotState when Role == OnlineRole.Client && Connected && IsDedicatedServer:
+            {
+                uint sequence = r.ReadUInt32();
+                int humans = r.ReadByte();
+                int count = r.ReadByte();
+                if (sequence <= receivedRoomSequence || humans < (IsDedicatedServer ? 0 : 1) || humans > MaximumParticipants
+                    || count > MaximumParticipants - humans) return;
+                var bots = new BotSnapshot[count];
+                for (int i = 0; i < count; i++)
+                {
+                    bots[i] = new BotSnapshot
+                    {
+                        Role = r.ReadByte(), Position = ReadVec3(r), Velocity = ReadVec3(r),
+                        Yaw = r.ReadSingle(), Pitch = r.ReadSingle(), Roll = r.ReadSingle(),
+                        Hull = r.ReadInt32(), MaxHull = r.ReadInt32(), Alive = r.ReadBoolean()
+                    };
+                }
+                receivedRoomSequence = sequence;
+                roomHumanCount = humans;
+                OnRoomStateReceived?.Invoke(bots);
                 break;
             }
         }
     }
+
+    private bool IsPlayerSlot(int slot)
+    {
+        int firstSlot = IsDedicatedServer ? 1 : 0;
+        int lastSlot = IsDedicatedServer ? MaximumParticipants : MaximumParticipants - 1;
+        return slot >= firstSlot && slot <= lastSlot;
+    }
+
+    private bool IsAircraftSlot(int slot) => IsPlayerSlot(slot)
+        || (slot >= BotSlotBase && slot < BotSlotBase + MaximumParticipants);
 
     private void RemovePeer(int slot)
     {
@@ -644,7 +817,7 @@ internal sealed class NetworkSession : IDisposable
         OnPlayerDisconnected?.Invoke(slot);
         byte[] pkt = BuildPacket(PacketType.Disconnect, w => w.Write((byte)slot));
         BroadcastToPeers(pkt, exceptSlot: slot);
-        StatusMessage = $"SALA ACTIVA  ({ConnectedPlayerCount}/{MaxPlayers} PILOTOS)";
+        StatusMessage = $"SALA ACTIVA  ({ConnectedPlayerCount}/{MaximumParticipants} PILOTOS)";
     }
 
     private void BroadcastToPeers(byte[] data, int exceptSlot)
