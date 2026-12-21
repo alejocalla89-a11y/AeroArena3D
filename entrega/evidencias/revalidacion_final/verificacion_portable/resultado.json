@@ -1,0 +1,32 @@
+﻿{
+    "Ready":  true,
+    "ExitCode":  0,
+    "DotnetInPath":  false,
+    "RuntimeModules":  [
+                           {
+                               "ModuleName":  "hostfxr.dll",
+                               "FileName":  "C:\\Users\\joel\\AppData\\Local\\Temp\\AeroArenaPortable-fb37139005d24231ba40d4ad13d97702\\hostfxr.dll"
+                           },
+                           {
+                               "ModuleName":  "hostpolicy.dll",
+                               "FileName":  "C:\\Users\\joel\\AppData\\Local\\Temp\\AeroArenaPortable-fb37139005d24231ba40d4ad13d97702\\hostpolicy.dll"
+                           },
+                           {
+                               "ModuleName":  "coreclr.dll",
+                               "FileName":  "C:\\Users\\joel\\AppData\\Local\\Temp\\AeroArenaPortable-fb37139005d24231ba40d4ad13d97702\\coreclr.dll"
+                           },
+                           {
+                               "ModuleName":  "clrjit.dll",
+                               "FileName":  "C:\\Users\\joel\\AppData\\Local\\Temp\\AeroArenaPortable-fb37139005d24231ba40d4ad13d97702\\clrjit.dll"
+                           },
+                           {
+                               "ModuleName":  "SDL2.dll",
+                               "FileName":  "C:\\Users\\joel\\AppData\\Local\\Temp\\AeroArenaPortable-fb37139005d24231ba40d4ad13d97702\\SDL2.dll"
+                           },
+                           {
+                               "ModuleName":  "openal.DLL",
+                               "FileName":  "C:\\Users\\joel\\AppData\\Local\\Temp\\AeroArenaPortable-fb37139005d24231ba40d4ad13d97702\\openal.DLL"
+                           }
+                       ],
+    "Isolation":  "PATH limitado a System32 y DOTNET_ROOT inexistente; la VM cuenta con SDK instalado"
+}

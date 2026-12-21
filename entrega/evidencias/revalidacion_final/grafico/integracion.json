@@ -1,0 +1,328 @@
+{
+  "udp_port": 27315,
+  "tcp_health_port": 27316,
+  "hostname": "localhost",
+  "client": "bin/Release/net8.0/AeroArena3D",
+  "server": "Server/bin/Release/net8.0/AeroArena3D.Server",
+  "shared_client_sha256": "8526d7301f3ed5e2b18c965750859c22557dfda786b9157559459f369c234c89",
+  "shared_server_sha256": "8526d7301f3ed5e2b18c965750859c22557dfda786b9157559459f369c234c89",
+  "started_at_utc": "2026-12-21T03:31:38Z",
+  "passed": true,
+  "health_initial": true,
+  "one_human": {
+    "role": "Client",
+    "Connected": true,
+    "humans": 1,
+    "dedicated": true,
+    "localSlot": 1,
+    "port": 27315,
+    "host": "localhost",
+    "status": "CONECTADO COMO PILOTO 01",
+    "reconnecting": false,
+    "remoteCount": 0,
+    "remoteSlots": [],
+    "minimumParticipants": 6,
+    "maximumParticipants": 6,
+    "botCount": 5,
+    "botShots": 0,
+    "bots": [
+      {
+        "position": {
+          "x": 40.618023,
+          "y": 169.5451,
+          "z": 393.14886
+        },
+        "Alive": true
+      },
+      {
+        "position": {
+          "x": 410.35614,
+          "y": 172.28862,
+          "z": 175.23233
+        },
+        "Alive": true
+      },
+      {
+        "position": {
+          "x": 419.87656,
+          "y": 175.20708,
+          "z": -242.41588
+        },
+        "Alive": true
+      },
+      {
+        "position": {
+          "x": 53.422382,
+          "y": 172.28862,
+          "z": -442.99506
+        },
+        "Alive": true
+      },
+      {
+        "position": {
+          "x": -320.16794,
+          "y": 169.5451,
+          "z": -231.7506
+        },
+        "Alive": true
+      }
+    ]
+  },
+  "bot_shots_seen": 1,
+  "two_humans": [
+    {
+      "role": "Client",
+      "Connected": true,
+      "humans": 2,
+      "dedicated": true,
+      "localSlot": 1,
+      "port": 27315,
+      "host": "localhost",
+      "status": "CONECTADO COMO PILOTO 01",
+      "reconnecting": false,
+      "remoteCount": 1,
+      "remoteSlots": [
+        2
+      ],
+      "minimumParticipants": 6,
+      "maximumParticipants": 6,
+      "botCount": 4,
+      "botShots": 15,
+      "bots": [
+        {
+          "position": {
+            "x": 255.97351,
+            "y": 371.94104,
+            "z": -281.3268
+          },
+          "Alive": false
+        },
+        {
+          "position": {
+            "x": 253.4393,
+            "y": 369.7459,
+            "z": -277.1898
+          },
+          "Alive": false
+        },
+        {
+          "position": {
+            "x": 247.1418,
+            "y": 371.6318,
+            "z": -275.9332
+          },
+          "Alive": true
+        },
+        {
+          "position": {
+            "x": 231.16824,
+            "y": 372.81375,
+            "z": -263.34277
+          },
+          "Alive": true
+        }
+      ]
+    },
+    {
+      "role": "Client",
+      "Connected": true,
+      "humans": 2,
+      "dedicated": true,
+      "localSlot": 2,
+      "port": 27315,
+      "host": "localhost",
+      "status": "CONECTADO COMO PILOTO 02",
+      "reconnecting": false,
+      "remoteCount": 1,
+      "remoteSlots": [
+        1
+      ],
+      "minimumParticipants": 6,
+      "maximumParticipants": 6,
+      "botCount": 4,
+      "botShots": 0,
+      "bots": [
+        {
+          "position": {
+            "x": 251.65463,
+            "y": 371.6349,
+            "z": -279.57306
+          },
+          "Alive": false
+        },
+        {
+          "position": {
+            "x": 249.13303,
+            "y": 369.43427,
+            "z": -275.43127
+          },
+          "Alive": false
+        },
+        {
+          "position": {
+            "x": 242.82925,
+            "y": 371.33023,
+            "z": -274.17572
+          },
+          "Alive": true
+        },
+        {
+          "position": {
+            "x": 226.86644,
+            "y": 372.52527,
+            "z": -261.557
+          },
+          "Alive": true
+        }
+      ]
+    }
+  ],
+  "abrupt_exit_code": -9,
+  "during_outage": [
+    {
+      "role": "Client",
+      "Connected": false,
+      "humans": 0,
+      "dedicated": true,
+      "localSlot": -1,
+      "port": 27315,
+      "host": "localhost",
+      "status": "SERVIDOR DESCONECTADO. RECONECTANDO...",
+      "reconnecting": true,
+      "remoteCount": 0,
+      "remoteSlots": [],
+      "minimumParticipants": 6,
+      "maximumParticipants": 6,
+      "botCount": 0,
+      "botShots": 15,
+      "bots": []
+    },
+    {
+      "role": "Client",
+      "Connected": false,
+      "humans": 0,
+      "dedicated": true,
+      "localSlot": -1,
+      "port": 27315,
+      "host": "localhost",
+      "status": "SERVIDOR DESCONECTADO. RECONECTANDO...",
+      "reconnecting": true,
+      "remoteCount": 0,
+      "remoteSlots": [],
+      "minimumParticipants": 6,
+      "maximumParticipants": 6,
+      "botCount": 0,
+      "botShots": 0,
+      "bots": []
+    }
+  ],
+  "after_reconnect": [
+    {
+      "role": "Client",
+      "Connected": true,
+      "humans": 2,
+      "dedicated": true,
+      "localSlot": 2,
+      "port": 27315,
+      "host": "localhost",
+      "status": "CONECTADO COMO PILOTO 02",
+      "reconnecting": false,
+      "remoteCount": 1,
+      "remoteSlots": [
+        1
+      ],
+      "minimumParticipants": 6,
+      "maximumParticipants": 6,
+      "botCount": 4,
+      "botShots": 15,
+      "bots": [
+        {
+          "position": {
+            "x": 17.785933,
+            "y": 165.01366,
+            "z": 430.3085
+          },
+          "Alive": true
+        },
+        {
+          "position": {
+            "x": 384.62988,
+            "y": 165.9309,
+            "z": 222.06616
+          },
+          "Alive": true
+        },
+        {
+          "position": {
+            "x": 383.82675,
+            "y": 165.71815,
+            "z": -216.53644
+          },
+          "Alive": true
+        },
+        {
+          "position": {
+            "x": 16.733606,
+            "y": 164.80708,
+            "z": -426.14777
+          },
+          "Alive": true
+        }
+      ]
+    },
+    {
+      "role": "Client",
+      "Connected": true,
+      "humans": 2,
+      "dedicated": true,
+      "localSlot": 1,
+      "port": 27315,
+      "host": "localhost",
+      "status": "CONECTADO COMO PILOTO 01",
+      "reconnecting": false,
+      "remoteCount": 1,
+      "remoteSlots": [
+        2
+      ],
+      "minimumParticipants": 6,
+      "maximumParticipants": 6,
+      "botCount": 4,
+      "botShots": 0,
+      "bots": [
+        {
+          "position": {
+            "x": 4.446483,
+            "y": 162.20404,
+            "z": 427.12027
+          },
+          "Alive": true
+        },
+        {
+          "position": {
+            "x": 372.88998,
+            "y": 162.43335,
+            "z": 215.2881
+          },
+          "Alive": true
+        },
+        {
+          "position": {
+            "x": 372.12027,
+            "y": 162.20404,
+            "z": -209.7094
+          },
+          "Alive": true
+        },
+        {
+          "position": {
+            "x": 3.4009016,
+            "y": 161.98383,
+            "z": -422.94333
+          },
+          "Alive": true
+        }
+      ]
+    }
+  ],
+  "graceful_exit_code": 0
+}

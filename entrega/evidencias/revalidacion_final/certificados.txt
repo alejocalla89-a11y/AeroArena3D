@@ -1,0 +1,17 @@
+Certificado original recibido: comparación byte a byte con AeroArena3D_Cert.cer
+Coinciden.
+subject=CN=AeroArena3D Studio
+issuer=CN=AeroArena3D Studio
+notBefore=Dec 20 17:51:05 2026 GMT
+notAfter=Dec 20 18:01:04 2031 GMT
+sha256 Fingerprint=B3:EC:0A:AB:3F:E3:E9:BD:99:82:ED:1D:2F:9A:96:8B:B1:8F:FE:26:D2:58:E9:C0:1A:E9:FA:10:73:F9:3A:1A
+X509v3 Extended Key Usage: 
+    Code Signing
+Certificado de firma de la distribución actual
+subject=CN=AeroArena3D Equipo de Desarrollo, O=Universidad Nacional de Juliaca, C=PE
+issuer=CN=AeroArena3D Equipo de Desarrollo, O=Universidad Nacional de Juliaca, C=PE
+notBefore=Dec 21 02:18:38 2026 GMT
+notAfter=Dec 20 02:18:38 2028 GMT
+sha256 Fingerprint=6D:6D:2C:13:70:52:4D:EA:91:B9:21:8C:30:DE:B1:B0:30:D6:BC:1E:67:0F:5E:0E:79:2B:BA:72:C1:9E:01:E9
+X509v3 Extended Key Usage: 
+    Code Signing

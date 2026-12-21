@@ -1,0 +1,5 @@
+UDP 27415, TCP 27416; JoinAccept dedicado=1, mínimo=4, máximo=5; BotState humanos=1, bots=3
+[2026-12-21T03:29:13.9899392+00:00] Servidor dedicado iniciado UDP 27415, salud TCP 27416, 20 Hz, participantes 4/5.
+[2026-12-21T03:29:14.0598739+00:00] Sala: humanos=1, bots=3.
+[2026-12-21T03:29:14.0927691+00:00] Servidor detenido.
+Exit 0

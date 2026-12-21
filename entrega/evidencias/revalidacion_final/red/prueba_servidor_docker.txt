@@ -1,0 +1,77 @@
+Fecha UTC: 2026-12-21T03:26:58+00:00
+Comando: docker build -f Server/Dockerfile -t aeroarena3d-server:local .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 922B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/runtime:8.0
+#2 DONE 0.6s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#3 DONE 0.6s
+
+#4 [build 1/8] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#4 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#4 DONE 0.0s
+
+#5 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/runtime:8.0@sha256:21b0f8ba67bef2f121781d17a8e21956aeaa2d8da8e4b5db0da1ea8f91e2b6a1
+#5 resolve mcr.microsoft.com/dotnet/runtime:8.0@sha256:21b0f8ba67bef2f121781d17a8e21956aeaa2d8da8e4b5db0da1ea8f91e2b6a1 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 419B done
+#6 DONE 0.0s
+
+#7 [build 2/8] WORKDIR /src
+#7 CACHED
+
+#8 [build 8/8] RUN dotnet publish Server/AeroArena3D.Server.csproj -c Release --no-restore -o /app
+#8 CACHED
+
+#9 [build 5/8] RUN dotnet restore Server/AeroArena3D.Server.csproj
+#9 CACHED
+
+#10 [build 4/8] COPY Server/AeroArena3D.Server.csproj Server/
+#10 CACHED
+
+#11 [build 6/8] COPY Shared/ Shared/
+#11 CACHED
+
+#12 [build 7/8] COPY Server/ Server/
+#12 CACHED
+
+#13 [build 3/8] COPY Shared/AeroArena3D.Shared.csproj Shared/
+#13 CACHED
+
+#14 [stage-1 2/3] WORKDIR /app
+#14 CACHED
+
+#15 [stage-1 3/3] COPY --from=build /app .
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers 0.0s done
+#16 exporting manifest sha256:1b0a2d514460ee0d413debe605544eab21cbb0a5f676d3fedd031e638329ad8f done
+#16 exporting config sha256:c8fdb1ac2050bd27cb00e823a8b1feb7dd0168272c4da66432f302fd061c7c80 done
+#16 exporting attestation manifest sha256:1628a41d6452f2cb013363131e91d3522995f008b63f42f344429c4e49125cc2 0.0s done
+#16 exporting manifest list sha256:ca4e1294b62c917f0f3ca26e46e741afa8ef013173faa3d823319ff8a68e7667
+#16 exporting manifest list sha256:ca4e1294b62c917f0f3ca26e46e741afa8ef013173faa3d823319ff8a68e7667 done
+#16 naming to docker.io/library/aeroarena3d-server:local done
+#16 unpacking to docker.io/library/aeroarena3d-server:local 0.0s done
+#16 DONE 0.1s
+Comando: docker run -d --name aeroarena-qa-server-184599 -p 127.0.0.1:27015:27015/udp -p 127.0.0.1:27016:27016/tcp aeroarena3d-server:local
+df50aefc0badb3633d503e50f69044f9aa27c2a50acc55535db83e9b9c2217d6
+HTTP health TCP 27016: ok
+Comando: docker exec aeroarena-qa-server-184599 id
+uid=1654(app) gid=1654(app) groups=1654(app)
+Comando: dotnet Probe.dll 27015
+First: connected=True slot=1 dedicated=True bots=5 shots=1 damage=1
+Second: connected=True slot=2 bots1=4 bots2=4 sees=True/True
+Second leaves: bots=5
+Docker health: healthy
+Comando: docker stop aeroarena-qa-server-184599
+aeroarena-qa-server-184599
+running=false exit=0
+aeroarena-qa-server-184599

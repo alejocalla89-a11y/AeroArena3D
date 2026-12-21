@@ -1,0 +1,16 @@
+MSBuild version 17.8.60+293f66545 for .NET
+  Determining projects to restore...
+  Restored /home/joel/Work/AeroArena3D/AeroArena3D.csproj (in 1.09 sec).
+  2 of 3 projects are up-to-date for restore.
+  Tool 'dotnet-mgcb' (version '3.8.6') was restored. Available commands: mgcb
+  
+  Restore was successful.
+  AeroArena3D.Shared -> /home/joel/Work/AeroArena3D/Shared/bin/Release/net8.0/AeroArena3D.Shared.dll
+  AeroArena3D.Server -> /home/joel/Work/AeroArena3D/Server/bin/Release/net8.0/AeroArena3D.Server.dll
+  AeroArena3D -> /home/joel/Work/AeroArena3D/bin/Release/net8.0/AeroArena3D.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:15.59

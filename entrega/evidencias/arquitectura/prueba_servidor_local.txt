@@ -1,0 +1,21 @@
+Fecha UTC: 2026-12-21T02:53:36+00:00
+Comando: dotnet build Server/AeroArena3D.Server.csproj -c Release
+MSBuild version 17.8.60+293f66545 for .NET
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  AeroArena3D.Shared -> /home/joel/Work/AeroArena3D/Shared/bin/Release/net8.0/AeroArena3D.Shared.dll
+  AeroArena3D.Server -> /home/joel/Work/AeroArena3D/Server/bin/Release/net8.0/AeroArena3D.Server.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.15
+Comando: AEROARENA_PORT=27115 AEROARENA_HEALTH_PORT=27116 AEROARENA_MIN_PLAYERS=6 AEROARENA_MAX_PLAYERS=6 dotnet Server/bin/Release/net8.0/AeroArena3D.Server.dll
+HTTP health TCP 27116: ok
+Comando: dotnet Probe.dll 27115
+First: connected=True slot=1 dedicated=True bots=5 shots=1 damage=1
+Second: connected=True slot=2 bots1=4 bots2=4 sees=True/True
+Second leaves: bots=5
+Comando: kill -TERM 134845; wait 134845
+Servidor terminado correctamente. Código de salida: 0

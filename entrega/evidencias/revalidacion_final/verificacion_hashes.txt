@@ -1,0 +1,6 @@
+win-x64/AeroArena3D.exe: OK
+Instalar_AeroArena3D.exe: OK
+CertificadoAeroArena3D.cer: OK
+AeroArena3D_codigo_fuente.zip: OK
+AeroArena3D_1.0.0_Portable_Windows_x64.zip: OK
+win-x64/AeroArena3D.Shared.dll: OK

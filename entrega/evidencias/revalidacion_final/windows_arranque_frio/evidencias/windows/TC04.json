@@ -1,0 +1,16 @@
+[
+  {
+    "file": "AeroArena3D.exe",
+    "Status": "Valid",
+    "Subject": "C=PE, O=Universidad Nacional de Juliaca, CN=AeroArena3D Equipo de Desarrollo",
+    "Thumbprint": "7F6F46DF3D1F6BC26E29AED08D24BB66C5A24712",
+    "Timestamp": true
+  },
+  {
+    "file": "Instalar_AeroArena3D.exe",
+    "Status": "Valid",
+    "Subject": "C=PE, O=Universidad Nacional de Juliaca, CN=AeroArena3D Equipo de Desarrollo",
+    "Thumbprint": "7F6F46DF3D1F6BC26E29AED08D24BB66C5A24712",
+    "Timestamp": true
+  }
+]
