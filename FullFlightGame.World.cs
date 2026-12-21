@@ -24,55 +24,60 @@ internal sealed partial class FullFlightGame : Game
         out TerrainChunkRange[] chunks)
     {
         const int chunksPerAxis = 16;
-        var buckets = new List<TerrainVertex>?[chunksPerAxis * chunksPerAxis];
+        const int chunkCount = chunksPerAxis * chunksPerAxis;
+        var counts = new int[chunkCount];
+        var offsets = new int[chunkCount];
+        var cursors = new int[chunkCount];
+        var minima = new Vector3[chunkCount];
+        var maxima = new Vector3[chunkCount];
+        var triangleChunks = new int[vertices.Length / 3];
+        Array.Fill(minima, new Vector3(float.MaxValue));
+        Array.Fill(maxima, new Vector3(float.MinValue));
+
+        // Assign each triangle once, then copy directly into its contiguous GPU range.
+        // This avoids keeping growing lists per chunk and a duplicate combined list.
         for (int triangle = 0; triangle < vertices.Length; triangle += 3)
         {
-            TerrainVertex a = vertices[triangle];
-            TerrainVertex b = vertices[triangle + 1];
-            TerrainVertex c = vertices[triangle + 2];
-            float centerX = (a.Position.X + b.Position.X + c.Position.X) / 3f;
-            float centerZ = (a.Position.Z + b.Position.Z + c.Position.Z) / 3f;
-            int chunkX = Math.Clamp((int)((centerX + TerrainHalfExtent)
+            Vector3 center = (vertices[triangle].Position + vertices[triangle + 1].Position
+                + vertices[triangle + 2].Position) / 3f;
+            int chunkX = Math.Clamp((int)((center.X + TerrainHalfExtent)
                 / (TerrainHalfExtent * 2f) * chunksPerAxis), 0, chunksPerAxis - 1);
-            int chunkZ = Math.Clamp((int)((centerZ + TerrainHalfExtent)
+            int chunkZ = Math.Clamp((int)((center.Z + TerrainHalfExtent)
                 / (TerrainHalfExtent * 2f) * chunksPerAxis), 0, chunksPerAxis - 1);
-            int chunkIndex = chunkZ * chunksPerAxis + chunkX;
-            List<TerrainVertex> bucket = buckets[chunkIndex] ??= new List<TerrainVertex>();
-            bucket.Add(a);
-            bucket.Add(b);
-            bucket.Add(c);
+            int index = chunkZ * chunksPerAxis + chunkX;
+            triangleChunks[triangle / 3] = index;
+            counts[index] += 3;
         }
 
-        var combined = new List<TerrainVertex>(vertices.Length);
-        var ranges = new List<TerrainChunkRange>(buckets.Length);
-        foreach (List<TerrainVertex>? bucket in buckets)
+        int total = 0;
+        for (int i = 0; i < chunkCount; i++)
         {
-            if (bucket is null)
-                continue;
-
-            int startVertex = combined.Count;
-            Vector3 minimum = new(float.MaxValue);
-            Vector3 maximum = new(float.MinValue);
-            foreach (TerrainVertex vertex in bucket)
-            {
-                minimum = Vector3.Min(minimum, vertex.Position);
-                maximum = Vector3.Max(maximum, vertex.Position);
-            }
-
-            combined.AddRange(bucket);
-            ranges.Add(new TerrainChunkRange(
-                startVertex,
-                bucket.Count,
-                BoundingSphere.CreateFromBoundingBox(new BoundingBox(minimum, maximum))));
+            offsets[i] = cursors[i] = total;
+            total += counts[i];
         }
-
+        var ordered = new TerrainVertex[total];
+        for (int triangle = 0; triangle < vertices.Length; triangle += 3)
+        {
+            int index = triangleChunks[triangle / 3];
+            for (int vertex = 0; vertex < 3; vertex++)
+            {
+                TerrainVertex value = vertices[triangle + vertex];
+                ordered[cursors[index]++] = value;
+                minima[index] = Vector3.Min(minima[index], value.Position);
+                maxima[index] = Vector3.Max(maxima[index], value.Position);
+            }
+        }
+        var ranges = new List<TerrainChunkRange>(chunkCount);
+        for (int i = 0; i < chunkCount; i++)
+        {
+            if (counts[i] > 0)
+                ranges.Add(new TerrainChunkRange(offsets[i], counts[i],
+                    BoundingSphere.CreateFromBoundingBox(new BoundingBox(minima[i], maxima[i]))));
+        }
         chunks = ranges.ToArray();
-        if (combined.Count == 0)
-            return new VertexBuffer(
-                GraphicsDevice, TerrainVertex.Declaration, 3, BufferUsage.WriteOnly);
-        var buffer = new VertexBuffer(
-            GraphicsDevice, TerrainVertex.Declaration, combined.Count, BufferUsage.WriteOnly);
-        buffer.SetData(combined.ToArray());
+        var buffer = new VertexBuffer(GraphicsDevice, TerrainVertex.Declaration,
+            Math.Max(3, total), BufferUsage.WriteOnly);
+        if (total > 0) buffer.SetData(ordered);
         return buffer;
     }
 

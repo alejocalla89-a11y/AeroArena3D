@@ -186,6 +186,7 @@ internal sealed partial class FullFlightGame : Game
     private VertexBuffer? terrainDetailBuffer;
     private Task<(TerrainVertex[] Base, TerrainVertex[] Detail)>? terrainBuildTask;
     private bool terrainReady = true;
+    private bool startupBuffersPendingCollection;
     private VertexBuffer flightArchBuffer = null!;
     private VertexBuffer waterfallBuffer = null!;
     private VertexBuffer mountainWaterBuffer = null!;
@@ -386,6 +387,13 @@ internal sealed partial class FullFlightGame : Game
             UpdateTerrainLoad();
             base.Update(gameTime);
             return;
+        }
+        if (startupBuffersPendingCollection)
+        {
+            // Release the temporary vertex arrays after all three intro worlds are uploaded.
+            startupBuffersPendingCollection = false;
+            System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
         }
         UpdateFlightAudio(delta);
         UpdateEscortDrones(delta);
@@ -687,6 +695,7 @@ internal sealed partial class FullFlightGame : Game
         terrainBuildTask = null;
         terrainReady = true;
         StartIntroSequence();
+        startupBuffersPendingCollection = true;
     }
 
     private void DrawLoadingScreen()
