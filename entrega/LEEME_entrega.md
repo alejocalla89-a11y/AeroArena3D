@@ -6,6 +6,8 @@
 - `Matriz_de_cumplimiento.docx`, PDF y Markdown (cinco casos académicos y ocho requisitos de arquitectura dedicada).
 - `Acta_validacion_usuario_final.docx` y PDF, preparada para completar por el evaluador externo.
 - `Diagnostico_arquitectura.md`, descripción técnica de la solución cliente, biblioteca compartida y servidor dedicado.
+- `Presentacion_final_AeroArena3D.html`, exposición de los cinco criterios académicos con navegación por diapositivas y simulación de suplencia de bots.
+- `Guia_validacion_externa.html`, instrucciones independientes para la demostración manual, comprobación de los casos Pytest y aceptación del usuario final.
 
 ## Pruebas de la versión actual
 
