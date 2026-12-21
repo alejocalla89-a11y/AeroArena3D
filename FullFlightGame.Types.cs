@@ -57,6 +57,7 @@ internal sealed partial class FullFlightGame : Game
         public int Damage { get; } = damage;
         public float Travelled { get; set; }
         public float Lifetime { get; set; } = 2.5f;
+        public bool IsNetworkReplica { get; init; }
     }
 
     private sealed class GuidedMissile(
@@ -75,6 +76,7 @@ internal sealed partial class FullFlightGame : Game
         public readonly Vector3[] Trail = new Vector3[TrailCapacity];
         public int TrailCount { get; set; }
         public float TrailTimer { get; set; }
+        public bool IsNetworkReplica { get; init; }
     }
 
     private sealed class Flare(Vector3 position, Vector3 velocity)

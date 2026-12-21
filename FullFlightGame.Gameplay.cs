@@ -158,7 +158,8 @@ internal sealed partial class FullFlightGame : Game
             Aircraft enemy = aircraft[enemyIndex];
             if (enemy.IsPlayer)
                 continue;
-            if (IsOnline && !enemy.IsBoss && IsRemoteProxy(enemy))
+            if (IsOnline && !enemy.IsBoss && (IsRemoteProxy(enemy)
+                || (IsOnlineClient && onlineBackfillBots.Contains(enemy))))
                 continue;
             if (!enemy.Alive)
             {
@@ -178,8 +179,22 @@ internal sealed partial class FullFlightGame : Game
             }
 
             EnemyProfile profile = GetEnemyProfile(enemy.Role);
-            Vector3 target = player.Position
-                + player.Velocity * (enemy.Role == EnemyRole.Interceptor ? 0.2f : 0.45f);
+            Aircraft targetShip = player;
+            if (IsOnlineHost && IsOnlinePvp && onlineBackfillBots.Contains(enemy))
+            {
+                float closest = player.Alive ? Vector3.DistanceSquared(enemy.Position, player.Position) : float.PositiveInfinity;
+                foreach (RemotePilot remote in remotePilots.Values)
+                {
+                    float distanceSquared = Vector3.DistanceSquared(enemy.Position, remote.Position);
+                    if (remote.Alive && distanceSquared < closest)
+                    {
+                        closest = distanceSquared;
+                        targetShip = remote.Proxy;
+                    }
+                }
+            }
+            Vector3 target = targetShip.Position
+                + targetShip.Velocity * (enemy.Role == EnemyRole.Interceptor ? 0.2f : 0.45f);
             Vector3 offset = target - enemy.Position;
             float distance = offset.Length();
             if (distance < 0.1f)
@@ -241,7 +256,7 @@ internal sealed partial class FullFlightGame : Game
             Vector3 aimDirection = Vector3.Normalize(target - enemy.Position);
             float aimDot = Vector3.Dot(forward, aimDirection);
             enemy.FireCooldown -= delta;
-            if (player.Alive && distance < profile.FireRange && aimDot > 0.8f
+            if (targetShip.Alive && distance < profile.FireRange && aimDot > 0.8f
                 && enemy.FireCooldown <= 0)
             {
                 enemy.FireCooldown = MathHelper.Lerp(profile.FireCooldownMin,
@@ -251,7 +266,7 @@ internal sealed partial class FullFlightGame : Game
 
             enemy.MissileCooldown -= delta;
             int missileLimit = enemy.Role == EnemyRole.MissileBoat ? 3 : 2;
-            if (player.Alive && profile.MissileCooldownMax > 0f
+            if (targetShip.Alive && profile.MissileCooldownMax > 0f
                 && distance is > 85f and < 820f
                 && aimDot > 0.3f
                 && enemy.MissileCooldown <= 0
@@ -264,7 +279,8 @@ internal sealed partial class FullFlightGame : Game
                     enemy,
                     enemy.Position + launchDirection * (5f * profile.Scale),
                     launchDirection,
-                    player));
+                    targetShip));
+                NotifyNetworkMissile(enemy, enemy.Position + launchDirection * 5f, launchDirection, targetShip);
                 audio?.PlayMissileLaunch(enemy.Position);
             }
         }
@@ -409,7 +425,8 @@ internal sealed partial class FullFlightGame : Game
             float targetFraction = float.MaxValue;
             foreach (Aircraft ship in aircraft)
             {
-                if (ship == shot.Owner || !ship.Alive || (!shot.Owner.IsPlayer && !ship.IsPlayer))
+                bool hostBotTarget = IsOnlineHost && onlineBackfillBots.Contains(shot.Owner) && IsRemoteProxy(ship);
+                if (ship == shot.Owner || !ship.Alive || (!shot.Owner.IsPlayer && !ship.IsPlayer && !hostBotTarget))
                     continue;
                 if (TryGetAircraftHitFraction(previous, shot.Position, ship, out float fraction)
                     && fraction < targetFraction)
@@ -430,15 +447,21 @@ internal sealed partial class FullFlightGame : Game
                 Vector3 hitPoint = Vector3.Lerp(previous, shot.Position, targetFraction);
                 audio?.PlayImpact(hitPoint);
                 CreateBulletImpact(hitPoint, -shot.Direction, shot.Color);
+                if (shot.IsNetworkReplica) continue;
                 if (shot.Owner.IsPlayer)
                 {
                     hitMarkerRemaining = 0.14f;
                     hitMarkerKill = false;
                     audio?.PlayHitMarker();
                     NotifyNetworkDamage(target, shot.Damage);
+                    if (IsOnlineClient && onlineBackfillBots.Contains(target)) continue;
                     target.Hull -= shot.Damage;
                     if (target.Hull <= 0)
                         CrashAircraft(target, shot.Owner);
+                }
+                else if (!target.IsPlayer)
+                {
+                    NotifyNetworkDamage(target, shot.Damage);
                 }
                 else if (player.Alive)
                 {
@@ -551,7 +574,7 @@ internal sealed partial class FullFlightGame : Game
                     previousPosition, nextPosition, hitFraction);
                 CreateMissileImpact(impactPosition, missile.Direction, missile.Age);
                 audio?.PlayExplosion(impactPosition);
-                if (missile.Target.InvulnerableRemaining <= 0)
+                if (!missile.IsNetworkReplica && missile.Target.InvulnerableRemaining <= 0)
                 {
                     if (missile.Owner.IsPlayer)
                         audio?.PlayHitMarker();
@@ -561,10 +584,14 @@ internal sealed partial class FullFlightGame : Game
                         TriggerCameraShake(0.95f, 0.42f);
                         audio?.PlayPlayerHit();
                     }
-                    if (missile.Owner.IsPlayer) NotifyNetworkDamage(missile.Target, 100);
-                    missile.Target.Hull -= missile.Owner.IsPlayer ? 100 : 42;
-                    if (missile.Target.Hull <= 0)
-                        CrashAircraft(missile.Target, missile.Owner);
+                    int damage = missile.Owner.IsPlayer ? 100 : 42;
+                    if (missile.Owner.IsPlayer || IsOnlineHost) NotifyNetworkDamage(missile.Target, damage);
+                    if (!(IsOnlineClient && onlineBackfillBots.Contains(missile.Target)))
+                    {
+                        missile.Target.Hull -= damage;
+                        if (missile.Target.Hull <= 0)
+                            CrashAircraft(missile.Target, missile.Owner);
+                    }
                 }
                 if (missileIndex < missiles.Count) missiles.RemoveAt(missileIndex);
                 continue;
@@ -879,7 +906,7 @@ internal sealed partial class FullFlightGame : Game
                     Vector3 launchPos = player.Position + fwd * (6f - m * 1.2f) + right * lateral - up * 0.6f;
                     Vector3 launchDir = Vector3.Normalize(fwd + right * (lateral * 0.03f));
                     missiles.Add(new GuidedMissile(player, launchPos, launchDir, target));
-                    NotifyNetworkMissile(launchPos, launchDir, target);
+                    NotifyNetworkMissile(player, launchPos, launchDir, target);
                 }
                 missileRecharge = PlayerMissileCooldown;
                 audio?.PlayMissileLaunch(player.Position);
@@ -946,6 +973,7 @@ internal sealed partial class FullFlightGame : Game
                 Vector3 muzzle = owner.Position + fwd * PlayerDesign.MuzzleZ;
                 shots.Add(new FlightShot(owner, muzzle, direction,
                     shotSpeed, shotRange, shotCol, PlayerShotDamage));
+                NotifyNetworkShot(owner, muzzle, direction, shotSpeed, shotRange, PlayerShotDamage, shotCol);
             }
             else
             {
@@ -958,6 +986,7 @@ internal sealed partial class FullFlightGame : Game
                     Vector3 aim = Vector3.Normalize(convergePoint - muzzle);
                     shots.Add(new FlightShot(owner, muzzle, aim,
                         shotSpeed, shotRange, shotCol, PlayerShotDamage));
+                    NotifyNetworkShot(owner, muzzle, aim, shotSpeed, shotRange, PlayerShotDamage, shotCol);
                 }
             }
             muzzleFlashRemaining = 0.068f;
@@ -971,6 +1000,11 @@ internal sealed partial class FullFlightGame : Game
         shots.Add(new FlightShot(owner, enemyMuzzle, direction,
             profile.ShotSpeed, profile.ShotRange,
             Color.Lerp(profile.Color, Rgb(255, 231, 186), 0.45f), profile.Damage));
+        if (IsOnlineHost && onlineBackfillBots.Contains(owner))
+        {
+            NotifyNetworkShot(owner, enemyMuzzle, direction, profile.ShotSpeed, profile.ShotRange, profile.Damage,
+                Color.Lerp(profile.Color, Rgb(255, 231, 186), 0.45f));
+        }
         audio?.PlayEnemyShot(enemyMuzzle);
     }
 

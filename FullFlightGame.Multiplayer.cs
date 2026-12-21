@@ -31,13 +31,13 @@ internal sealed partial class FullFlightGame : Game
     private readonly NetworkSession netSession = new();
     private readonly Dictionary<int, RemotePilot> remotePilots = new();
     private readonly List<Aircraft> onlineBackfillBots = new();
-    private const int OnlineMinimumParticipants = 6;
     private float netStateSendTimer;
     private float netBossSyncTimer;
     private string onlineIpInput = "127.0.0.1";
     private string onlineLocalIpDisplay = "";
     private int onlineMenuSelection;
     private bool onlineEditingIp;
+    private bool onlineReconnecting;
 
     private bool IsOnline => netSession.Role != OnlineRole.Offline;
     private bool IsOnlineHost => netSession.Role == OnlineRole.Host;
@@ -50,6 +50,7 @@ internal sealed partial class FullFlightGame : Game
         return false;
     }
 
+    private int PilotDisplayNumber => netSession.LocalSlot + (netSession.IsDedicatedServer ? 0 : 1);
     private bool IsOnlineCoop => IsOnline && netSession.GameType == OnlineGameType.CoopBosses;
 
     private void InitializeMultiplayer()
@@ -63,25 +64,28 @@ internal sealed partial class FullFlightGame : Game
         netSession.OnFlaresReceived += HandleRemoteFlares;
         netSession.OnDamageReceived += HandleRemoteDamage;
         netSession.OnBossSyncReceived += HandleRemoteBossSync;
+        netSession.OnRoomStateReceived += HandleRoomState;
+        netSession.OnHostDisconnected += HandleHostDisconnected;
     }
 
     private void StartOnlineHost(OnlineGameType gameType)
     {
-        remotePilots.Clear();
-        if (!netSession.StartHost(gameType, NetworkSession.DefaultPort))
+        DisconnectOnline();
+        if (!netSession.StartHost(gameType))
             return;
 
         currentGameMode = gameType == OnlineGameType.CoopBosses
             ? GameMode.Campaign
             : GameMode.SoloArena;
         menuScreen = MenuScreen.Playing;
+        flightPointerMode = false;
         IsMouseVisible = false;
         CenterMouse();
         Restart();
 
         if (gameType == OnlineGameType.PvpOpenMap)
         {
-            // Start with clean open map, then automatically activate autonomous backfill bots up to 6 total participants!
+            // Start with a clean open map and fill empty slots up to the configured room minimum.
             aircraft.RemoveAll(a => !a.IsPlayer);
             onlineBackfillBots.Clear();
             roundTimeRemaining = 600f; // 10-minute open PvP match
@@ -92,12 +96,19 @@ internal sealed partial class FullFlightGame : Game
 
     private void StartOnlineJoin(string hostIp)
     {
-        remotePilots.Clear();
+        DisconnectOnline();
         string pilotName = $"PILOTO";
-        netSession.StartClient(hostIp, NetworkSession.DefaultPort, pilotName, aircraftDesignSelection);
+        netSession.StartClient(hostIp, netSession.Configuration.Port, pilotName, aircraftDesignSelection);
     }
 
     private void DisconnectOnline()
+    {
+        ClearNetworkActors();
+        onlineReconnecting = false;
+        netSession.Stop();
+    }
+
+    private void ClearNetworkActors()
     {
         foreach (RemotePilot rp in remotePilots.Values)
             aircraft.Remove(rp.Proxy);
@@ -105,7 +116,12 @@ internal sealed partial class FullFlightGame : Game
         foreach (Aircraft bot in onlineBackfillBots)
             aircraft.Remove(bot);
         onlineBackfillBots.Clear();
-        netSession.Stop();
+        shots.Clear();
+        missiles.Clear();
+        flares.Clear();
+        lockedTarget = null;
+        netStateSendTimer = 0f;
+        netBossSyncTimer = 0f;
     }
 
     private void SyncOnlineBackfillBots()
@@ -116,10 +132,10 @@ internal sealed partial class FullFlightGame : Game
         // Clean out any references no longer in aircraft list
         onlineBackfillBots.RemoveAll(b => !aircraft.Contains(b));
 
-        int humanCount = 1 + remotePilots.Count;
-        int neededBots = Math.Max(0, OnlineMinimumParticipants - humanCount);
+        int humanCount = netSession.ConnectedPlayerCount;
+        int neededBots = Math.Max(0, netSession.MinimumParticipants - humanCount);
 
-        // Automatically activate autonomous bots when human count is below room minimum (6)
+        // Automatically activate bots when human count falls below the room minimum.
         while (onlineBackfillBots.Count < neededBots)
         {
             int idx = onlineBackfillBots.Count;
@@ -156,7 +172,73 @@ internal sealed partial class FullFlightGame : Game
             Aircraft excess = onlineBackfillBots[^1];
             onlineBackfillBots.RemoveAt(onlineBackfillBots.Count - 1);
             aircraft.Remove(excess);
+            shots.RemoveAll(s => s.Owner == excess);
+            missiles.RemoveAll(m => m.Owner == excess || m.Target == excess);
         }
+    }
+
+    private void HandleRoomState(BotSnapshot[] bots)
+    {
+        if (!IsOnlineClient || !IsOnlinePvp) return;
+        while (onlineBackfillBots.Count > bots.Length)
+        {
+            Aircraft removed = onlineBackfillBots[^1];
+            onlineBackfillBots.RemoveAt(onlineBackfillBots.Count - 1);
+            aircraft.Remove(removed);
+            if (lockedTarget == removed) lockedTarget = null;
+            shots.RemoveAll(s => s.Owner == removed);
+            missiles.RemoveAll(m => m.Owner == removed || m.Target == removed);
+        }
+        for (int i = 0; i < bots.Length; i++)
+        {
+            BotSnapshot snapshot = bots[i];
+            EnemyRole role = Enum.IsDefined(typeof(EnemyRole), snapshot.Role)
+                ? (EnemyRole)snapshot.Role : EnemyRole.Interceptor;
+            if (i == onlineBackfillBots.Count)
+            {
+                var bot = new Aircraft(false, GetEnemyProfile(role).Color);
+                onlineBackfillBots.Add(bot);
+                aircraft.Add(bot);
+            }
+            Aircraft proxy = onlineBackfillBots[i];
+            proxy.Role = role;
+            proxy.Position = snapshot.Position;
+            proxy.Velocity = snapshot.Velocity;
+            proxy.Yaw = snapshot.Yaw;
+            proxy.Pitch = snapshot.Pitch;
+            proxy.Roll = snapshot.Roll;
+            proxy.Hull = snapshot.Hull;
+            proxy.MaxHull = Math.Max(1, snapshot.MaxHull);
+            proxy.Alive = snapshot.Alive;
+        }
+    }
+
+    private void HandleHostDisconnected()
+    {
+        ClearNetworkActors();
+        onlineReconnecting = true;
+        onlineEditingIp = false;
+        onlineMenuSelection = 3;
+        menuScreen = MenuScreen.OnlineLobby;
+        IsMouseVisible = true;
+    }
+
+    private int NetworkSlot(Aircraft ship)
+    {
+        if (ship.IsPlayer) return netSession.LocalSlot;
+        int bot = onlineBackfillBots.IndexOf(ship);
+        if (bot >= 0) return NetworkSession.BotSlotBase + bot;
+        foreach (RemotePilot remote in remotePilots.Values)
+            if (remote.Proxy == ship) return remote.Slot;
+        return -1;
+    }
+
+    private Aircraft? NetworkAircraft(int slot)
+    {
+        if (slot == netSession.LocalSlot) return player;
+        int bot = slot - NetworkSession.BotSlotBase;
+        if (bot >= 0 && bot < onlineBackfillBots.Count) return onlineBackfillBots[bot];
+        return remotePilots.TryGetValue(slot, out RemotePilot? pilot) ? pilot.Proxy : null;
     }
 
     private void SpawnPlayerAtCarrierSlot(int slot)
@@ -177,10 +259,13 @@ internal sealed partial class FullFlightGame : Game
 
     private void HandleClientAccepted(int assignedSlot, OnlineGameType gameType, int missionIdx)
     {
+        onlineReconnecting = false;
+        ClearNetworkActors();
         currentGameMode = gameType == OnlineGameType.CoopBosses
             ? GameMode.Campaign
             : GameMode.SoloArena;
         menuScreen = MenuScreen.Playing;
+        flightPointerMode = false;
         IsMouseVisible = false;
         CenterMouse();
 
@@ -277,34 +362,37 @@ internal sealed partial class FullFlightGame : Game
         if (remotePilots.Remove(slot, out RemotePilot? rp))
         {
             aircraft.Remove(rp.Proxy);
+            shots.RemoveAll(s => s.Owner == rp.Proxy);
+            missiles.RemoveAll(m => m.Owner == rp.Proxy || m.Target == rp.Proxy);
+            if (lockedTarget == rp.Proxy) lockedTarget = null;
             SyncOnlineBackfillBots();
         }
     }
 
     private void HandleRemoteShot(NetShotEvent ev)
     {
-        if (!remotePilots.TryGetValue(ev.OwnerSlot, out RemotePilot? rp))
+        Aircraft? owner = NetworkAircraft(ev.OwnerSlot);
+        if (owner is null || owner.IsPlayer)
             return;
-        shots.Add(new FlightShot(rp.Proxy, ev.Position, ev.Direction, ev.Speed, ev.Range, ev.Color, IsOnlinePvp ? ev.Damage : 0));
+        shots.Add(new FlightShot(owner, ev.Position, ev.Direction, ev.Speed, ev.Range, ev.Color, IsOnlinePvp ? ev.Damage : 0) { IsNetworkReplica = true });
         audio?.PlayEnemyShot(ev.Position);
     }
 
     private void HandleRemoteMissile(NetMissileEvent ev)
     {
-        if (!remotePilots.TryGetValue(ev.OwnerSlot, out RemotePilot? rp))
+        Aircraft? owner = NetworkAircraft(ev.OwnerSlot);
+        if (owner is null || owner.IsPlayer)
             return;
 
         Aircraft? target = null;
         if (ev.TargetSlot == -1 && activeBoss is { Alive: true })
             target = activeBoss;
-        else if (ev.TargetSlot == netSession.LocalSlot && IsOnlinePvp)
-            target = player;
-        else if (remotePilots.TryGetValue(ev.TargetSlot, out RemotePilot? other))
-            target = other.Proxy;
+        else if (IsOnlinePvp)
+            target = NetworkAircraft(ev.TargetSlot);
 
         if (target is not null)
         {
-            missiles.Add(new GuidedMissile(rp.Proxy, ev.Position, ev.Direction, target));
+            missiles.Add(new GuidedMissile(owner, ev.Position, ev.Direction, target) { IsNetworkReplica = true });
             audio?.PlayMissileLaunch(ev.Position);
         }
     }
@@ -326,6 +414,13 @@ internal sealed partial class FullFlightGame : Game
 
     private void HandleRemoteDamage(NetDamageEvent ev)
     {
+        if (IsOnlineHost && IsOnlinePvp && ev.TargetSlot >= NetworkSession.BotSlotBase
+            && NetworkAircraft(ev.TargetSlot) is { Alive: true } bot && bot.InvulnerableRemaining <= 0)
+        {
+            bot.Hull -= Math.Max(0, ev.Damage);
+            if (bot.Hull <= 0) CrashAircraft(bot, NetworkAircraft(ev.AttackerSlot));
+            return;
+        }
         // 1. Coop Boss Damage sent by a Client -> Host applies directly to Boss!
         if (ev.TargetIsBoss && IsOnlineHost && activeBoss is { Alive: true })
         {
@@ -412,7 +507,7 @@ internal sealed partial class FullFlightGame : Game
     private void UpdateMultiplayer(float delta)
     {
         netSession.Poll(delta);
-        if (!IsOnline)
+        if (!IsOnline || (IsOnlineClient && !netSession.Connected))
             return;
 
         // Smoothly interpolate all remote players
@@ -433,17 +528,21 @@ internal sealed partial class FullFlightGame : Game
             rp.Proxy.Alive = rp.Alive;
         }
 
-        if (menuScreen != MenuScreen.Playing)
-            return;
-
         if (IsOnlineHost && IsOnlinePvp)
             SyncOnlineBackfillBots();
 
-        // Broadcast local player state at 30 Hz
+        // Broadcast local player state at the configured network tick rate
         netStateSendTimer += delta;
-        if (netStateSendTimer >= 1f / 30f)
+        if (netStateSendTimer >= 1f / netSession.Configuration.TickRate)
         {
             netStateSendTimer = 0f;
+            if (IsOnlineHost)
+                netSession.SendRoomState(onlineBackfillBots.Select(bot => new BotSnapshot
+                {
+                    Role = (int)bot.Role, Position = bot.Position, Velocity = bot.Velocity,
+                    Yaw = bot.Yaw, Pitch = bot.Pitch, Roll = bot.Roll, Hull = bot.Hull,
+                    MaxHull = bot.MaxHull, Alive = bot.Alive
+                }).ToArray());
             netSession.SendPlayerState(new RemotePlayerSnapshot
             {
                 Slot = netSession.LocalSlot,
@@ -458,7 +557,7 @@ internal sealed partial class FullFlightGame : Game
                 TurboActive = turboActive,
                 Kills = kills,
                 Score = score,
-                Name = $"PILOTO {netSession.LocalSlot + 1:00}"
+                Name = $"PILOTO {PilotDisplayNumber:00}"
             });
         }
 
@@ -490,12 +589,14 @@ internal sealed partial class FullFlightGame : Game
         }
     }
 
-    private void NotifyNetworkShot(Vector3 pos, Vector3 dir, float speed, float range, int damage, Color color)
+    private void NotifyNetworkShot(Aircraft owner, Vector3 pos, Vector3 dir, float speed, float range, int damage, Color color)
     {
         if (!IsOnline) return;
+        int ownerSlot = NetworkSlot(owner);
+        if (ownerSlot < 0 || (!owner.IsPlayer && !IsOnlineHost)) return;
         netSession.SendFireShot(new NetShotEvent
         {
-            OwnerSlot = netSession.LocalSlot,
+            OwnerSlot = ownerSlot,
             Position = pos,
             Direction = dir,
             Speed = speed,
@@ -505,20 +606,15 @@ internal sealed partial class FullFlightGame : Game
         });
     }
 
-    private void NotifyNetworkMissile(Vector3 pos, Vector3 dir, Aircraft? target)
+    private void NotifyNetworkMissile(Aircraft owner, Vector3 pos, Vector3 dir, Aircraft? target)
     {
         if (!IsOnline) return;
-        int targetSlot = -1;
-        if (target is not null && !target.IsBoss)
-        {
-            foreach (RemotePilot rp in remotePilots.Values)
-            {
-                if (rp.Proxy == target) { targetSlot = rp.Slot; break; }
-            }
-        }
+        int ownerSlot = NetworkSlot(owner);
+        if (ownerSlot < 0 || (!owner.IsPlayer && !IsOnlineHost)) return;
+        int targetSlot = target is not null && !target.IsBoss ? NetworkSlot(target) : -1;
         netSession.SendFireMissile(new NetMissileEvent
         {
-            OwnerSlot = netSession.LocalSlot,
+            OwnerSlot = ownerSlot,
             Position = pos,
             Direction = dir,
             TargetSlot = targetSlot
@@ -541,19 +637,14 @@ internal sealed partial class FullFlightGame : Game
         }
         if (IsOnlinePvp)
         {
-            foreach (RemotePilot rp in remotePilots.Values)
+            int slot = NetworkSlot(target);
+            if (slot >= 0 && slot != netSession.LocalSlot && (slot < NetworkSession.BotSlotBase || IsOnlineClient))
             {
-                if (rp.Proxy == target)
+                netSession.SendDamage(new NetDamageEvent
                 {
-                    netSession.SendDamage(new NetDamageEvent
-                    {
-                        AttackerSlot = netSession.LocalSlot,
-                        TargetIsBoss = false,
-                        TargetSlot = rp.Slot,
-                        Damage = damage
-                    });
-                    break;
-                }
+                    AttackerSlot = netSession.LocalSlot, TargetIsBoss = false,
+                    TargetSlot = slot, Damage = damage
+                });
             }
         }
     }
@@ -614,12 +705,13 @@ internal sealed partial class FullFlightGame : Game
 
         // Top-center compact Online Status Badge (shows live Human + Autonomous Backfill Bot counts!)
         string modeTag = IsOnlineCoop ? "ONLINE COOP" : "ONLINE PVP";
-        string roleTag = IsOnlineHost ? "HOST" : $"PILOTO {netSession.LocalSlot + 1:00}";
+        string roleTag = IsOnlineHost ? "HOST" : $"PILOTO {PilotDisplayNumber:00}";
+        if (netSession.IsDedicatedServer) roleTag += " / SERVIDOR";
         int humans = netSession.ConnectedPlayerCount;
-        int bots = IsOnlinePvp && IsOnlineHost ? onlineBackfillBots.Count : 0;
+        int bots = IsOnlinePvp ? onlineBackfillBots.Count : 0;
         string badge = bots > 0
             ? $"{modeTag}  //  {roleTag}  |  HUMANOS {humans}  BOTS {bots}"
-            : $"{modeTag}  //  {roleTag}  ({humans}/{NetworkSession.MaxPlayers})";
+            : $"{modeTag}  //  {roleTag}  ({humans}/{netSession.MaximumParticipants})";
         int bw = badge.Length * 6 + 24;
         int bx = width / 2 - bw / 2;
         int by = 74;

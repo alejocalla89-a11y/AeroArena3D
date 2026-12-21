@@ -817,6 +817,7 @@ internal sealed partial class FullFlightGame : Game
 
         if (GetLobbyPlayTab().Contains(mouse.X, mouse.Y))
         {
+            if (IsOnlineClient && !netSession.Connected) DisconnectOnline();
             if (pauseContext)
                 ResumeGame();
             else
@@ -830,6 +831,7 @@ internal sealed partial class FullFlightGame : Game
 
         if (GetLobbyHangarTab().Contains(mouse.X, mouse.Y))
         {
+            if (IsOnlineClient && !netSession.Connected) DisconnectOnline();
             OpenAircraftSelection(returnScreen);
             return true;
         }
@@ -844,6 +846,7 @@ internal sealed partial class FullFlightGame : Game
         }
         if (GetLobbySettingsTab().Contains(mouse.X, mouse.Y))
         {
+            if (IsOnlineClient && !netSession.Connected) DisconnectOnline();
             OpenSettings(returnScreen);
             return true;
         }
@@ -936,12 +939,13 @@ internal sealed partial class FullFlightGame : Game
                         Rgb(133, 170, 190), 1);
                     break;
                 case MenuScreen.OnlineLobby:
-                    DrawMenuText("MULTIJUGADOR ONLINE  (HASTA 6 PILOTOS)", panelX + 50, panelY + 42, Rgb(98, 232, 255), 2);
-                    DrawMenuText($"TU IP LOCAL / VPN:  {onlineLocalIpDisplay}   PUERTO {NetworkSession.DefaultPort}",
+                    DrawMenuText($"MULTIJUGADOR ONLINE  (HASTA {netSession.MaximumParticipants} PILOTOS)", panelX + 50, panelY + 42, Rgb(98, 232, 255), 2);
+                    DrawMenuText($"TU IP LOCAL / VPN:  {onlineLocalIpDisplay}   PUERTO {netSession.Configuration.Port}",
                         panelX + 50, panelY + 76, Rgb(168, 212, 228), 1);
-                    string ipLabel = onlineEditingIp
-                        ? $"IP SERVIDOR: {onlineIpInput}_  (ESCRIBE)"
-                        : $"IP SERVIDOR: {onlineIpInput}  (ENTER EDITAR)";
+                    string visibleAddress = onlineIpInput.Length > 29
+                        ? "..." + onlineIpInput[^26..]
+                        : onlineIpInput;
+                    string ipLabel = $"SERVIDOR: {visibleAddress.ToUpperInvariant()}{(onlineEditingIp ? "_" : "")}";
                     DrawMenuOptions(panelX, panelY + 114,
                         new[]
                         {
@@ -951,10 +955,14 @@ internal sealed partial class FullFlightGame : Game
                             "UNIRSE A SALA",
                             "VOLVER"
                         }, onlineMenuSelection);
-                    DrawMenuText($"ESTADO: {netSession.StatusMessage}",
+                    string onlineStatus = onlineReconnecting
+                        ? "SERVIDOR DESCONECTADO. RECONECTANDO AUTOMATICAMENTE..."
+                        : netSession.StatusMessage;
+                    if (onlineStatus.Length > 79) onlineStatus = onlineStatus[..76] + "...";
+                    DrawMenuText($"ESTADO: {onlineStatus.ToUpperInvariant()}",
                         panelX + 50, panelY + 414,
                         netSession.Connected ? Rgb(118, 245, 162) : Rgb(255, 206, 96), 1);
-                    DrawMenuText("USA LAN, RADMIN VPN O 127.0.0.1 PARA PROBAR LOCAL",
+                    DrawMenuText("ENTER EDITA LA DIRECCION IP O EL NOMBRE DNS DEL SERVIDOR",
                         panelX + 50, panelY + 442, Rgb(133, 170, 190), 1);
                     break;
                 case MenuScreen.Settings:
@@ -1251,6 +1259,10 @@ internal sealed partial class FullFlightGame : Game
         spriteBatch.Draw(pixel, new Rectangle(swatchX + 78, swatchY, 34, 8), design.Canopy);
     }
 
+    private Rectangle GetOnlineLobbyOptionBounds(int index) => new(
+        (GraphicsDevice.Viewport.Width - 640) / 2 + 44,
+        (GraphicsDevice.Viewport.Height - 500) / 2 + 114 + index * 54, 552, 46);
+
     private void UpdateOnlineLobbyInput(KeyboardState keyboard, MouseState mouse, bool clickPressed)
     {
         if (keyboard.IsKeyDown(Keys.Escape) && previousKeyboard.IsKeyUp(Keys.Escape))
@@ -1285,12 +1297,14 @@ internal sealed partial class FullFlightGame : Game
                 if (previousKeyboard.IsKeyDown(key)) continue;
                 char? ch = key switch
                 {
+                    >= Keys.A and <= Keys.Z => (char)('a' + (key - Keys.A)),
                     >= Keys.D0 and <= Keys.D9 => (char)('0' + (key - Keys.D0)),
                     >= Keys.NumPad0 and <= Keys.NumPad9 => (char)('0' + (key - Keys.NumPad0)),
                     Keys.OemPeriod or Keys.Decimal => '.',
+                    Keys.OemMinus or Keys.Subtract => '-',
                     _ => null
                 };
-                if (ch.HasValue && onlineIpInput.Length < 15)
+                if (ch.HasValue && onlineIpInput.Length < 253)
                     onlineIpInput += ch.Value;
             }
             return;
@@ -1311,12 +1325,10 @@ internal sealed partial class FullFlightGame : Game
         }
 
         // Support mouse hover & click on the 5 menu rows
-        int panelX = (GraphicsDevice.Viewport.Width - 640) / 2;
-        int panelY = (GraphicsDevice.Viewport.Height - 500) / 2;
         bool activate = keyboard.IsKeyDown(Keys.Enter) && previousKeyboard.IsKeyUp(Keys.Enter);
         for (int i = 0; i < optionCount; i++)
         {
-            var row = new Rectangle(panelX + 44, panelY + 114 + i * 54, 552, 46);
+            Rectangle row = GetOnlineLobbyOptionBounds(i);
             if (row.Contains(mouse.X, mouse.Y))
             {
                 onlineMenuSelection = i;
@@ -1337,6 +1349,7 @@ internal sealed partial class FullFlightGame : Game
                 StartOnlineHost(OnlineGameType.PvpOpenMap);
                 break;
             case 2:
+                if (IsOnlineClient && !netSession.Connected) DisconnectOnline();
                 onlineEditingIp = true;
                 break;
             case 3:
