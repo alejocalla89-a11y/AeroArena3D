@@ -1,0 +1,6 @@
+{
+  "platform": "Linux-7.3.6-11-omarchy-x86_64-with-glibc2.44",
+  "isolated_launch": true,
+  "sdk_required": "Linux runtime test",
+  "installer_test": "Only Windows"
+}

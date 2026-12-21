@@ -1,0 +1,85 @@
+{
+  "actions": [
+    {
+      "input": "keyboard",
+      "control": "Forward",
+      "before": 115.9,
+      "after": 119.9,
+      "visual_percent": 0.3983333333333334
+    },
+    {
+      "input": "keyboard",
+      "control": "Brake",
+      "before": 124.184166,
+      "after": 121.544716,
+      "visual_percent": 0.36714285714285716
+    },
+    {
+      "input": "keyboard",
+      "control": "Left",
+      "before": 0,
+      "after": 0.2982006,
+      "visual_percent": 53.149523809523814
+    },
+    {
+      "input": "keyboard",
+      "control": "Right",
+      "before": 0.9443018,
+      "after": 0.8449016,
+      "visual_percent": 26.184166666666663
+    },
+    {
+      "input": "keyboard",
+      "control": "Fire",
+      "before": 3,
+      "after": 4,
+      "visual_percent": 2.7725000000000004
+    },
+    {
+      "input": "screen",
+      "control": "Forward",
+      "before": 116.069145,
+      "after": 119.56606,
+      "visual_percent": 6.729285714285714
+    },
+    {
+      "input": "screen",
+      "control": "Brake",
+      "before": 124.79723,
+      "after": 122.13019,
+      "visual_percent": 4.281785714285714
+    },
+    {
+      "input": "screen",
+      "control": "Left",
+      "before": 0.14910029,
+      "after": 0.3479007,
+      "visual_percent": 30.90452380952381
+    },
+    {
+      "input": "screen",
+      "control": "Right",
+      "before": 0.9443018,
+      "after": 0.74550146,
+      "visual_percent": 37.47940476190476
+    },
+    {
+      "input": "screen",
+      "control": "Fire",
+      "before": 5,
+      "after": 7,
+      "visual_percent": 7.06404761904762
+    }
+  ],
+  "boundary_hits": 236,
+  "position": {
+    "x": 3482.71,
+    "y": 1000,
+    "z": -367.7753
+  },
+  "limits": {
+    "horizontal": 3600,
+    "minAltitude": 28,
+    "maxAltitude": 1800
+  }
+}

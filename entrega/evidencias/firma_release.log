@@ -1,0 +1,315 @@
+Tool 'dotnet-mgcb' (version '3.8.6') was restored. Available commands: mgcb
+
+Restore was successful.
+MSBuild version 17.8.60+293f66545 for .NET
+  Determining projects to restore...
+  Restored /home/joel/Work/AeroArena3D/Shared/AeroArena3D.Shared.csproj (in 773 ms).
+  Restored /home/joel/Work/AeroArena3D/AeroArena3D.csproj (in 773 ms).
+  Tool 'dotnet-mgcb' (version '3.8.6') was restored. Available commands: mgcb
+  
+  Restore was successful.
+  AeroArena3D.Shared -> /home/joel/Work/AeroArena3D/Shared/bin/Release/net8.0/AeroArena3D.Shared.dll
+  AeroArena3D -> /home/joel/Work/AeroArena3D/bin/Release/net8.0/win-x64/AeroArena3D.dll
+  AeroArena3D -> /home/joel/Work/AeroArena3D/dist/.publish.eRnwNJ/
+Connecting to http://timestamp.sectigo.com
+Succeeded
+PE checksum   : 00051654
+
+Signature Index: 0  (Primary Signature)
+
+Message digest algorithm  : SHA256
+Current message digest    : 7F745D46230AAA2C83C6B9065961F910896AD679E2AC4A4565325FB9EE0621BC 
+Calculated message digest : 7F745D46230AAA2C83C6B9065961F910896AD679E2AC4A4565325FB9EE0621BC 
+
+Signer's certificate:
+	------------------
+	Signer #0:
+		Subject: C=PE,O=Universidad Nacional de Juliaca,CN=AeroArena3D Equipo de Desarrollo
+		Issuer : C=PE,O=Universidad Nacional de Juliaca,CN=AeroArena3D Equipo de Desarrollo
+		Serial : 48A2168F776BEB5619DA98F916AB46AAAB4154E4
+		Certificate expiration date:
+			notBefore : Dec 21 02:18:38 2026 GMT
+			notAfter : Dec 20 02:18:38 2028 GMT
+
+Message digest algorithm: SHA256
+
+Authenticated attributes:
+	Signing time: Dec 21 02:54:30 2026 GMT
+	Microsoft Individual Code Signing purpose
+	Text description: AeroArena3D 1.0.0
+	Message digest: BA0375405606D63B9FAAECADB0C18102060F1621164E75F04A18A8D0BE896812 
+
+Countersignatures:
+	Timestamp time: Dec 21 02:54:30 2026 GMT
+	Signing time: Dec 21 02:54:30 2026 GMT
+	Hash Algorithm: sha384
+	Issuer: CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+	Serial: E74EF255B0504FFADBA6DFF7FC8BA315
+
+CAfile: /home/joel/Work/AeroArena3D/dist/certificate.pem
+TSA's certificates file: /etc/ssl/certs/ca-certificates.crt
+
+Timestamp verified using:
+	------------------
+	Signer #3:
+		Subject: CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Issuer : CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Serial : 01FD6D30FCA3CA51A81BBC640E35032D
+		Certificate expiration date:
+			notBefore : Feb  1 00:00:00 2010 GMT
+			notAfter : Jan 18 23:59:59 2038 GMT
+
+	------------------
+	Signer #2:
+		Subject: CN=Sectigo Public Time Stamping Root R46,O=Sectigo Limited,C=GB
+		Issuer : CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Serial : 36C2B0BD7C1B3AE7A3B3DD36CBC97568
+		Certificate expiration date:
+			notBefore : Mar 22 00:00:00 2021 GMT
+			notAfter : Jan 18 23:59:59 2038 GMT
+
+	------------------
+	Signer #1:
+		Subject: CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+		Issuer : CN=Sectigo Public Time Stamping Root R46,O=Sectigo Limited,C=GB
+		Serial : 90AC087220FDC5A7C46B5CC70DF73D06
+		Certificate expiration date:
+			notBefore : Mar 25 00:00:00 2026 GMT
+			notAfter : Mar 24 23:59:59 2041 GMT
+
+	------------------
+	Signer #0:
+		Subject: CN=Sectigo Public Time Stamping Signer R37,O=Sectigo Limited,ST=Greater London,C=GB
+		Issuer : CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+		Serial : E74EF255B0504FFADBA6DFF7FC8BA315
+		Certificate expiration date:
+			notBefore : Mar 25 00:00:00 2026 GMT
+			notAfter : Jun 24 23:59:59 2037 GMT
+
+TSA's CRL distribution point: http://crl.sectigo.com/SectigoPublicTimeStampingCAR41.crl
+Connecting to http://crl.sectigo.com/SectigoPublicTimeStampingCAR41.crl
+
+Certificate Revocation List verified using:
+	------------------
+	Signer #3:
+		Subject: CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Issuer : CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Serial : 01FD6D30FCA3CA51A81BBC640E35032D
+		Certificate expiration date:
+			notBefore : Feb  1 00:00:00 2010 GMT
+			notAfter : Jan 18 23:59:59 2038 GMT
+
+	------------------
+	Signer #2:
+		Subject: CN=Sectigo Public Time Stamping Root R46,O=Sectigo Limited,C=GB
+		Issuer : CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Serial : 36C2B0BD7C1B3AE7A3B3DD36CBC97568
+		Certificate expiration date:
+			notBefore : Mar 22 00:00:00 2021 GMT
+			notAfter : Jan 18 23:59:59 2038 GMT
+
+	------------------
+	Signer #1:
+		Subject: CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+		Issuer : CN=Sectigo Public Time Stamping Root R46,O=Sectigo Limited,C=GB
+		Serial : 90AC087220FDC5A7C46B5CC70DF73D06
+		Certificate expiration date:
+			notBefore : Mar 25 00:00:00 2026 GMT
+			notAfter : Mar 24 23:59:59 2041 GMT
+
+	------------------
+	Signer #0:
+		Subject: CN=Sectigo Public Time Stamping Signer R37,O=Sectigo Limited,ST=Greater London,C=GB
+		Issuer : CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+		Serial : E74EF255B0504FFADBA6DFF7FC8BA315
+		Certificate expiration date:
+			notBefore : Mar 25 00:00:00 2026 GMT
+			notAfter : Jun 24 23:59:59 2037 GMT
+
+Timestamp Server Signature CRL verification: ok
+Timestamp serial number: B0786C5C970DE336783639EC4CA7FCCBC4145AFA
+
+Timestamp Server Signature verification: ok
+Signature verification time: Dec 21 02:54:30 2026 GMT
+Signing certificate chain verified using:
+	------------------
+	Signer #0:
+		Subject: C=PE,O=Universidad Nacional de Juliaca,CN=AeroArena3D Equipo de Desarrollo
+		Issuer : C=PE,O=Universidad Nacional de Juliaca,CN=AeroArena3D Equipo de Desarrollo
+		Serial : 48A2168F776BEB5619DA98F916AB46AAAB4154E4
+		Certificate expiration date:
+			notBefore : Dec 21 02:18:38 2026 GMT
+			notAfter : Dec 20 02:18:38 2028 GMT
+
+Signature verification: ok
+
+Number of verified signatures: 1
+Succeeded
+MakeNSIS v3.11-1 - Copyright 1999-2025 Contributors
+See the file COPYING for license details.
+Credits can be found in the Users Manual.
+
+Command line defined: "UNINSTALL_MANIFEST=/home/joel/Work/AeroArena3D/dist/uninstall-files.nsh"
+Command line defined: "INSTALLER=/home/joel/Work/AeroArena3D/dist/Instalar_AeroArena3D.exe"
+Command line defined: "PUBLISH=/home/joel/Work/AeroArena3D/dist/win-x64"
+Command line defined: "ICON=/home/joel/Work/AeroArena3D/Assets/AeroArena3D.ico"
+Processing script file: "/home/joel/Work/AeroArena3D/packaging/AeroArena3D.nsi" (UTF8)
+warning 6000: unknown variable/constant ""$INSTDIR\Uninstall.exe$"" detected, ignoring (/home/joel/Work/AeroArena3D/packaging/AeroArena3D.nsi:35)
+warning 6000: unknown variable/constant """ detected, ignoring (/home/joel/Work/AeroArena3D/packaging/AeroArena3D.nsi:35)
+
+Processed 1 file, writing output (x86-unicode):
+warning 9100: Generating version information for language "1033-English" without standard key "LegalCopyright"
+
+Output: "/home/joel/Work/AeroArena3D/dist/Instalar_AeroArena3D.exe"
+Install: 4 pages (256 bytes), 1 section (4120 bytes), 590 instructions (16520 bytes), 409 strings (18588 bytes), 1 language table (298 bytes).
+Uninstall: 2 pages (192 bytes), 1 section (4120 bytes), 277 instructions (7756 bytes), 323 strings (16848 bytes), 1 language table (250 bytes).
+Datablock optimizer saved 585515 bytes (~0.6%).
+
+Using zlib compression.
+
+EXE header size:              115200 / 101888 bytes
+Install code:                   8077 / 38198 bytes
+Install data:               86906786 / 196764216 bytes
+Uninstall code+data:           14008 / 18329 bytes
+CRC (0x1D73D80E):                  4 / 4 bytes
+
+Total size:                 87044075 / 196922635 bytes (44.2%)
+
+3 warnings:
+  6000: unknown variable/constant ""$INSTDIR\Uninstall.exe$"" detected, ignoring (/home/joel/Work/AeroArena3D/packaging/AeroArena3D.nsi:35)
+  6000: unknown variable/constant """ detected, ignoring (/home/joel/Work/AeroArena3D/packaging/AeroArena3D.nsi:35)
+  9100: Generating version information for language "1033-English" without standard key "LegalCopyright"
+Connecting to http://timestamp.sectigo.com
+Succeeded
+PE checksum   : 0530BFBE
+
+Signature Index: 0  (Primary Signature)
+
+Message digest algorithm  : SHA256
+Current message digest    : 524F1E0CCB18E42D7D9146420D3521AF3166C9766BDAB0EB16BF620B4367476A 
+Calculated message digest : 524F1E0CCB18E42D7D9146420D3521AF3166C9766BDAB0EB16BF620B4367476A 
+
+Signer's certificate:
+	------------------
+	Signer #0:
+		Subject: C=PE,O=Universidad Nacional de Juliaca,CN=AeroArena3D Equipo de Desarrollo
+		Issuer : C=PE,O=Universidad Nacional de Juliaca,CN=AeroArena3D Equipo de Desarrollo
+		Serial : 48A2168F776BEB5619DA98F916AB46AAAB4154E4
+		Certificate expiration date:
+			notBefore : Dec 21 02:18:38 2026 GMT
+			notAfter : Dec 20 02:18:38 2028 GMT
+
+Message digest algorithm: SHA256
+
+Authenticated attributes:
+	Signing time: Dec 21 02:55:12 2026 GMT
+	Microsoft Individual Code Signing purpose
+	Text description: AeroArena3D 1.0.0
+	Message digest: B64C0846CC3B639F8C1056169C3EF083210CF8B59DC707B0FAA2E69A78747DA6 
+
+Countersignatures:
+	Timestamp time: Dec 21 02:55:12 2026 GMT
+	Signing time: Dec 21 02:55:12 2026 GMT
+	Hash Algorithm: sha384
+	Issuer: CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+	Serial: E74EF255B0504FFADBA6DFF7FC8BA315
+
+CAfile: /home/joel/Work/AeroArena3D/dist/certificate.pem
+TSA's certificates file: /etc/ssl/certs/ca-certificates.crt
+
+Timestamp verified using:
+	------------------
+	Signer #3:
+		Subject: CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Issuer : CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Serial : 01FD6D30FCA3CA51A81BBC640E35032D
+		Certificate expiration date:
+			notBefore : Feb  1 00:00:00 2010 GMT
+			notAfter : Jan 18 23:59:59 2038 GMT
+
+	------------------
+	Signer #2:
+		Subject: CN=Sectigo Public Time Stamping Root R46,O=Sectigo Limited,C=GB
+		Issuer : CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Serial : 36C2B0BD7C1B3AE7A3B3DD36CBC97568
+		Certificate expiration date:
+			notBefore : Mar 22 00:00:00 2021 GMT
+			notAfter : Jan 18 23:59:59 2038 GMT
+
+	------------------
+	Signer #1:
+		Subject: CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+		Issuer : CN=Sectigo Public Time Stamping Root R46,O=Sectigo Limited,C=GB
+		Serial : 90AC087220FDC5A7C46B5CC70DF73D06
+		Certificate expiration date:
+			notBefore : Mar 25 00:00:00 2026 GMT
+			notAfter : Mar 24 23:59:59 2041 GMT
+
+	------------------
+	Signer #0:
+		Subject: CN=Sectigo Public Time Stamping Signer R37,O=Sectigo Limited,ST=Greater London,C=GB
+		Issuer : CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+		Serial : E74EF255B0504FFADBA6DFF7FC8BA315
+		Certificate expiration date:
+			notBefore : Mar 25 00:00:00 2026 GMT
+			notAfter : Jun 24 23:59:59 2037 GMT
+
+TSA's CRL distribution point: http://crl.sectigo.com/SectigoPublicTimeStampingCAR41.crl
+Connecting to http://crl.sectigo.com/SectigoPublicTimeStampingCAR41.crl
+
+Certificate Revocation List verified using:
+	------------------
+	Signer #3:
+		Subject: CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Issuer : CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Serial : 01FD6D30FCA3CA51A81BBC640E35032D
+		Certificate expiration date:
+			notBefore : Feb  1 00:00:00 2010 GMT
+			notAfter : Jan 18 23:59:59 2038 GMT
+
+	------------------
+	Signer #2:
+		Subject: CN=Sectigo Public Time Stamping Root R46,O=Sectigo Limited,C=GB
+		Issuer : CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+		Serial : 36C2B0BD7C1B3AE7A3B3DD36CBC97568
+		Certificate expiration date:
+			notBefore : Mar 22 00:00:00 2021 GMT
+			notAfter : Jan 18 23:59:59 2038 GMT
+
+	------------------
+	Signer #1:
+		Subject: CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+		Issuer : CN=Sectigo Public Time Stamping Root R46,O=Sectigo Limited,C=GB
+		Serial : 90AC087220FDC5A7C46B5CC70DF73D06
+		Certificate expiration date:
+			notBefore : Mar 25 00:00:00 2026 GMT
+			notAfter : Mar 24 23:59:59 2041 GMT
+
+	------------------
+	Signer #0:
+		Subject: CN=Sectigo Public Time Stamping Signer R37,O=Sectigo Limited,ST=Greater London,C=GB
+		Issuer : CN=Sectigo Public Time Stamping CA R41,O=Sectigo Limited,C=GB
+		Serial : E74EF255B0504FFADBA6DFF7FC8BA315
+		Certificate expiration date:
+			notBefore : Mar 25 00:00:00 2026 GMT
+			notAfter : Jun 24 23:59:59 2037 GMT
+
+Timestamp Server Signature CRL verification: ok
+Timestamp serial number: 66B8BA529F465EC18707328E1E7B7F2751A8B7F7
+
+Timestamp Server Signature verification: ok
+Signature verification time: Dec 21 02:55:12 2026 GMT
+Signing certificate chain verified using:
+	------------------
+	Signer #0:
+		Subject: C=PE,O=Universidad Nacional de Juliaca,CN=AeroArena3D Equipo de Desarrollo
+		Issuer : C=PE,O=Universidad Nacional de Juliaca,CN=AeroArena3D Equipo de Desarrollo
+		Serial : 48A2168F776BEB5619DA98F916AB46AAAB4154E4
+		Certificate expiration date:
+			notBefore : Dec 21 02:18:38 2026 GMT
+			notAfter : Dec 20 02:18:38 2028 GMT
+
+Signature verification: ok
+
+Number of verified signatures: 1
+Succeeded
