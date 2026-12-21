@@ -508,6 +508,11 @@ internal sealed partial class FullFlightGame : Game
         base.Update(gameTime);
     }
 
+    // Cada dimension tiene su propio tema de jefe.
+    private GameAudio.MusicTrack CurrentBossMusicTrack => IsSpaceMap
+        ? GameAudio.MusicTrack.BossSpace
+        : (IsSnowMap ? GameAudio.MusicTrack.BossSnow : GameAudio.MusicTrack.Boss);
+
     private void UpdateDynamicMusic(float delta)
     {
         if (audio is null)
@@ -527,7 +532,7 @@ internal sealed partial class FullFlightGame : Game
         else if (menuScreen == MenuScreen.Paused)
         {
             desired = currentGameMode == GameMode.Campaign && campaignPhase is CampaignPhase.BossCombat or CampaignPhase.BossIntroCinematic
-                ? GameAudio.MusicTrack.Boss
+                ? CurrentBossMusicTrack
                 : (IsSpaceMap ? GameAudio.MusicTrack.SpaceCombat : (IsSnowMap ? GameAudio.MusicTrack.SnowCombat : GameAudio.MusicTrack.Combat));
             ducked = true;
         }
@@ -542,7 +547,7 @@ internal sealed partial class FullFlightGame : Game
                 : (IsSnowMap ? GameAudio.MusicTrack.SnowCombat : GameAudio.MusicTrack.Combat);
             desired = campaignPhase switch
             {
-                CampaignPhase.BossIntroCinematic or CampaignPhase.BossCombat => GameAudio.MusicTrack.Boss,
+                CampaignPhase.BossIntroCinematic or CampaignPhase.BossCombat => CurrentBossMusicTrack,
                 CampaignPhase.BossDeathCinematic or CampaignPhase.MissionClearCinematic or CampaignPhase.CampaignVictory => GameAudio.MusicTrack.WarpVictory,
                 CampaignPhase.BriefingCinematic when arrivedViaCarrierJump => GameAudio.MusicTrack.WarpVictory,
                 _ => dimCombatTrack

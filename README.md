@@ -13,7 +13,7 @@ Juego 3D de combate aéreo desarrollado en **C# / MonoGame 3.8.6 (.NET 8)** con 
 - **Multijugador Online UDP (hasta 6 pilotos por defecto, puerto `27015`):**
   - **COOP Online:** juega la campaña de 3 dimensiones y jefes con amigos sin fuego amigo.
   - **PVP Online (Mapa Abierto):** combate todos contra todos con **suplencia automática mediante bots** cuando hay menos de 6 jugadores humanos.
-- **Audio y Banda Sonora Adaptativa:** 7 pistas estéreo temáticas (Intro, Lobby, Valle, Nieve, Espacio, Jefes y Victoria/Salto Estelar) con crossfade suave y efectos de sonido procedurales.
+- **Audio y Banda Sonora Adaptativa:** 9 pistas estéreo (Intro, Lobby, Valle, Nieve, Espacio, un tema propio para cada uno de los 3 jefes y Victoria/Salto Estelar) con crossfade suave y efectos de sonido procedurales. Ver [Créditos musicales](#créditos-musicales).
 
 ## Controles
 
@@ -150,3 +150,22 @@ el parámetro explícito `-TrustAcademicCertificate`.
 Las pruebas de portabilidad reproducen la ejecución aislada y, en Windows,
 la instalación y desinstalación del paquete. El acta de aceptación exige la
 comprobación adicional en un equipo sin IDE ni SDK, con firma del evaluador externo.
+
+## Créditos musicales
+
+Música de **Kevin MacLeod** ([incompetech.com](https://incompetech.com)), recortada en bucles y normalizada para el juego.
+Licencia: [Creative Commons: By Attribution 4.0](http://creativecommons.org/licenses/by/4.0/).
+
+| Pista en el juego | Archivo | Tema original |
+| :--- | :--- | :--- |
+| Intro | `intro_theme.wav` | "Heroic Age" |
+| Lobby / Hangar | `lobby_theme.wav` | "Gathering Darkness" |
+| Misión 01 — Valle Antiguo | `combat_theme.wav` | "Clash Defiant" |
+| Misión 02 — Cumbres Heladas | `snow_theme.wav` | "Strength of the Titans" |
+| Misión 03 — Singularidad Espacial | `space_theme.wav` | "Black Vortex" |
+| Jefe IRON VALKYRIE | `boss_theme.wav` | "Killers" |
+| Jefe GOLIATH DREADNOUGHT | `boss_snow_theme.wav` | "Crusade - Heavy Industry" |
+| Jefe HYPERION APEX | `boss_space_theme.wav` | "Final Battle of the Dark Wizards" |
+| Victoria / Salto Estelar | `warp_victory.wav` | "Hero Theme" |
+
+Cada tema: "<Título>" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/

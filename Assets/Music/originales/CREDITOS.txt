@@ -1,0 +1,31 @@
+MUSICA ORIGINAL (MP3) - AeroArena3D
+===================================
+
+Fuente de los bucles WAV de Assets/Music/. Cada MP3 lleva el nombre del WAV
+que se genero a partir de el (recortado a ~90 s, bucle con fundido cruzado y
+volumen igualado a -15 dBFS RMS). Estos MP3 no se copian al ejecutable.
+
+  WAV del juego          Tema original                        Momento del juego
+  intro_theme.wav        "Heroic Age"                         Pantalla de carga e intro 3D
+  lobby_theme.wav        "Gathering Darkness"                 Menus, hangar, ajustes
+  combat_theme.wav       "Clash Defiant"                      Mision 01 Valle Antiguo y modo arena
+  snow_theme.wav         "Strength of the Titans"             Mision 02 Cumbres Heladas
+  space_theme.wav        "Black Vortex"                       Mision 03 Singularidad Espacial
+  boss_theme.wav         "Killers"                            Jefe IRON VALKYRIE (Valle)
+  boss_snow_theme.wav    "Crusade - Heavy Industry"           Jefe GOLIATH DREADNOUGHT (Nieve)
+  boss_space_theme.wav   "Final Battle of the Dark Wizards"   Jefe HYPERION APEX (Espacio)
+  warp_victory.wav       "Hero Theme"                         Victoria, mision superada, salto estelar
+
+
+LICENCIA
+--------
+Todas las pistas: Kevin MacLeod (incompetech.com)
+https://incompetech.com/music/royalty-free/
+Creative Commons Attribution 4.0 (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Credito exigido por cada pista (ya incluido en el README, seccion "Creditos musicales"):
+
+  "<Titulo>" Kevin MacLeod (incompetech.com)
+  Licensed under Creative Commons: By Attribution 4.0 License
+  http://creativecommons.org/licenses/by/4.0/

@@ -20,12 +20,15 @@ internal sealed class GameAudio : IDisposable
         Boss = 4,
         WarpVictory = 5,
         SnowCombat = 6,
-        SpaceCombat = 7
+        SpaceCombat = 7,
+        BossSnow = 8,
+        BossSpace = 9
     }
 
-    private readonly SoundEffect?[] musicTracks = new SoundEffect?[8];
-    private readonly SoundEffectInstance?[] musicInstances = new SoundEffectInstance?[8];
-    private readonly float[] musicVolumes = new float[8];
+    private const int MusicTrackCount = 10;
+    private readonly SoundEffect?[] musicTracks = new SoundEffect?[MusicTrackCount];
+    private readonly SoundEffectInstance?[] musicInstances = new SoundEffectInstance?[MusicTrackCount];
+    private readonly float[] musicVolumes = new float[MusicTrackCount];
     private const int SampleRate = 44100;
     private const float MasterVolume = 0.85f;
 
@@ -1010,6 +1013,8 @@ internal sealed class GameAudio : IDisposable
             (MusicTrack.SnowCombat, "snow_theme.wav"),
             (MusicTrack.SpaceCombat, "space_theme.wav"),
             (MusicTrack.Boss, "boss_theme.wav"),
+            (MusicTrack.BossSnow, "boss_snow_theme.wav"),
+            (MusicTrack.BossSpace, "boss_space_theme.wav"),
             (MusicTrack.WarpVictory, "warp_victory.wav")
         };
 
@@ -1058,6 +1063,8 @@ internal sealed class GameAudio : IDisposable
                 MusicTrack.SnowCombat => 0.36f,
                 MusicTrack.SpaceCombat => 0.36f,
                 MusicTrack.Boss => 0.40f,
+                MusicTrack.BossSnow => 0.40f,
+                MusicTrack.BossSpace => 0.40f,
                 MusicTrack.WarpVictory => 0.44f,
                 _ => 0f
             };
