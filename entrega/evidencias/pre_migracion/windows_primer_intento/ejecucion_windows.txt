@@ -1,0 +1,227 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261220212942
+Username: WIN-JJ1143PIIGV\joel
+RunAs User: WIN-JJ1143PIIGV\joel
+Configuration Name: 
+Machine: WIN-JJ1143PIIGV (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\system32\WindowsPowerShell\v1.0\PowerShell.exe -NoProfile -ExecutionPolicy Bypass -File \\host.lan\Data\AeroArena3D_QA\run-final.ps1
+Process ID: 2376
+PSVersion: 5.1.26100.7920
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.7920
+BuildVersion: 10.0.26100.7920
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is \\host.lan\Data\AeroArena3D_QA\entrega\ejecucion_windows.txt
+Requirement already satisfied: iniconfig>=2 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (
+from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (2.3.1)
+Requirement already satisfied: packaging>=24 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages
+(from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (26.4)
+Requirement already satisfied: pluggy<2,>=1.6 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages
+ (from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages
+ (from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (2.21.0)
+Requirement already satisfied: jinja2>=3 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (fro
+m pytest-html<5,>=4->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 2)) (3.1.6)
+Requirement already satisfied: pytest-metadata>=2 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-pack
+ages (from pytest-html<5,>=4->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 2)) (3.1.1)
+Requirement already satisfied: six in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (from pywi
+nauto>=0.6.9->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 6)) (1.17.0)
+Requirement already satisfied: comtypes in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (from
+ pywinauto>=0.6.9->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 6)) (1.5.0)
+Requirement already satisfied: pywin32 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (from
+pywinauto>=0.6.9->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 6)) (312)
+Requirement already satisfied: MarkupSafe>=2.0 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-package
+s (from jinja2>=3->pytest-html<5,>=4->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 2)) (3.
+0.4)
+Downloading psutil-7.2.2-cp37-abi3-win_amd64.whl (137 kB)
+Installing collected packages: psutil
+Successfully installed psutil-7.2.2
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: C:\Users\joel\AppData\Local\AeronaveJCPL_Pytest\.venv\Scripts\python.exe -m pip install --upgra
+de pip
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\joel\AppData\Local\AeronaveJCPL_Pytest\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.10', 'Platform': 'Windows-11-10.0.26200-SP0', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1'}}
+rootdir: C:\Users\joel\AppData\Local\AeroArena3D_QA_Final
+plugins: html-4.2.0, metadata-3.1.1
+collecting ... collected 5 items
+
+test_preproduccion_aviones.py::test_01_estabilidad_ciclo_vida_y_recursos FAILED
+test_preproduccion_aviones.py::test_02_controles_vuelo_disparo_y_limites FAILED
+test_preproduccion_aviones.py::test_03_red_y_activacion_automatica_bots PASSED
+test_preproduccion_aviones.py::test_04_certificado_digital_instalador PASSED
+test_preproduccion_aviones.py::test_05_portabilidad_entorno_usuario_final FAILED
+
+================================== FAILURES ===================================
+__________________ test_01_estabilidad_ciclo_vida_y_recursos __________________
+
+coords = (-10000, 500)
+
+    def _set_cursor_pos(coords):
+        """Wrapped SetCursorPos that handles non-active desktop case (coords is a tuple)"""
+        try:
+>           win32api.SetCursorPos(coords)
+E           pywintypes.error: (0, 'SetCursorPos', 'No error message is available')
+
+..\AeronaveJCPL_Pytest\.venv\Lib\site-packages\pywinauto\mouse.py:59: error
+
+During handling of the above exception, another exception occurred:
+
+exe_release_path = WindowsPath('C:/Users/joel/AppData/Local/AeroArena3D_QA_Final/dist/win-x64/AeroArena3D.exe')
+tmp_path = WindowsPath('C:/Users/joel/AppData/Local/Temp/pytest-of-joel/pytest-0/test_01_estabilidad_ciclo_vida0')
+
+    def test_01_estabilidad_ciclo_vida_y_recursos(exe_release_path, tmp_path):
+        game=session(exe_release_path,tmp_path,"TC01")
+        try:
+            started=time.monotonic(); time.sleep(3)
+            assert game.process.poll() is None, "Failed immediately"
+            info=psutil.Process(game.process.pid); initial=info.memory_info().rss/1024**2
+            time.sleep(max(0,50-(time.monotonic()-started)))
+            assert game.process.poll() is None, "Game exited before 50 seconds"
+            final=info.memory_info().rss/1024**2
+>           game.ready(); game.window.screenshot("TC01_estabilidad")
+            ^^^^^^^^^^^^
+
+test_preproduccion_aviones.py:294:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+test_preproduccion_aviones.py:213: in ready
+    self.window = WindowInput(self.process.pid)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_preproduccion_aviones.py:78: in __init__
+    self.window.set_focus()
+..\AeronaveJCPL_Pytest\.venv\Lib\site-packages\pywinauto\controls\hwndwrapper.py:1309: in set_focus
+    mouse.move(coords=(-10000, 500))  # move the mouse out of screen to the left
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\AeronaveJCPL_Pytest\.venv\Lib\site-packages\pywinauto\mouse.py:244: in move
+    _perform_click_input(button='move',coords=coords,button_down=False,button_up=False)
+..\AeronaveJCPL_Pytest\.venv\Lib\site-packages\pywinauto\mouse.py:137: in _perform_click_input
+    _set_cursor_pos((coords[0], coords[1]))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+coords = (-10000, 500)
+
+    def _set_cursor_pos(coords):
+        """Wrapped SetCursorPos that handles non-active desktop case (coords is a tuple)"""
+        try:
+            win32api.SetCursorPos(coords)
+        except pywintypes.error as exc:
+            if str(exc) == "(0, 'SetCursorPos', 'No error message is available')":
+>               raise RuntimeError("There is no active desktop required for moving mouse cursor!\n")
+E               RuntimeError: There is no active desktop required for moving mouse cursor!
+
+..\AeronaveJCPL_Pytest\.venv\Lib\site-packages\pywinauto\mouse.py:62: RuntimeError
+__________________ test_02_controles_vuelo_disparo_y_limites __________________
+
+exe_release_path = WindowsPath('C:/Users/joel/AppData/Local/AeroArena3D_QA_Final/dist/win-x64/AeroArena3D.exe')
+tmp_path = WindowsPath('C:/Users/joel/AppData/Local/Temp/pytest-of-joel/pytest-0/test_02_controles_vuelo_dispar0')
+
+    def test_02_controles_vuelo_disparo_y_limites(exe_release_path,tmp_path):
+        game=session(exe_release_path,tmp_path,"TC02",boundary=True)
+        metrics=[]
+        try:
+            game.start_arena()
+            game.await_state(lambda s: s["player"]["boundaryHits"]>0, 30,"Aircraft did not reach actual world boundary")
+            game.window.screenshot("TC02_limite")
+            controls=[("Forward","Up","Airspeed",1), ("Brake","Down","Airspeed",-1),
+                      ("Left","Left","Roll",1),("Right","Right","Roll",-1),("Fire","space","shots",1)]
+            for channel in ("keyboard","screen"):
+                if channel=="screen":
+                    game.window.tap("F3");game.await_state(lambda s:s["pointerMode"])
+                for name,key,field,direction in controls:
+                    baseline=game.state()["player"][field]
+                    before=game.window.screenshot()
+                    with (game.window.hold(key) if channel=="keyboard" else game.button(name)):
+                        def changed(s):
+                            change=s["player"][field]-baseline
+                            if field=="Roll":change=math.atan2(math.sin(change),math.cos(change))
+                            return direction*change>(0.03 if field=="Roll" else 0.1)
+                        after=game.await_state(changed,12,f"No response {channel} {name}")
+                        current=game.window.screenshot(f"TC02_{channel}_{name}")
+                    pixels=diff(before,current)
+>                   assert pixels>0.05, f"No visible response for {channel} {name}: {pixels:.4f}%"
+E                   AssertionError: No visible response for keyboard Brake: 0.0000%
+E                   assert 0.0 > 0.05
+
+test_preproduccion_aviones.py:326: AssertionError
+_________________ test_05_portabilidad_entorno_usuario_final __________________
+
+exe_release_path = WindowsPath('C:/Users/joel/AppData/Local/AeroArena3D_QA_Final/dist/win-x64/AeroArena3D.exe')
+installer_path = WindowsPath('C:/Users/joel/AppData/Local/AeroArena3D_QA_Final/dist/Instalar_AeroArena3D.exe')
+tmp_path = WindowsPath('C:/Users/joel/AppData/Local/Temp/pytest-of-joel/pytest-0/test_05_portabilidad_entorno_u0')
+
+    def test_05_portabilidad_entorno_usuario_final(exe_release_path,installer_path,tmp_path):
+        source=installer_path.parent/"win-x64" if WINDOWS else exe_release_path.parent
+        assert not list(source.rglob("*.cs")) and not list(source.rglob("*.csproj"))
+        assert len(list(source.glob("*.dll")))>0
+        isolated=tmp_path/"AppCliente";shutil.copytree(source,isolated)
+        if WINDOWS:
+            assert all((isolated/f).is_file() for f in ("coreclr.dll","hostfxr.dll","SDL2.dll","openal.dll")),"Missing runtime or native libraries"
+        old_path=os.environ.get("PATH","");old_root=os.environ.get("DOTNET_ROOT")
+        try:
+            if WINDOWS:
+                os.environ["PATH"]=str(Path(os.environ["SystemRoot"])/"System32")
+                os.environ["DOTNET_ROOT"]=str(tmp_path/"no-runtime")
+            game=session(isolated/exe_release_path.name,tmp_path,"TC05")
+            try:
+                time.sleep(8);assert game.process.poll() is None,"Isolated executable failed to launch"
+>               game.ready();game.window.screenshot("TC05_ejecucion_aislada")
+                ^^^^^^^^^^^^
+
+test_preproduccion_aviones.py:437:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+test_preproduccion_aviones.py:213: in ready
+    self.window = WindowInput(self.process.pid)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_preproduccion_aviones.py:78: in __init__
+    self.window.set_focus()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <hwndwrapper.DialogWrapper - '', SDL_app, 1310826>
+
+    def set_focus(self):
+        """
+        Set the focus to this control.
+
+        Bring the window to the foreground first.
+        The system restricts which processes can set the foreground window
+        (https://msdn.microsoft.com/en-us/library/windows/desktop/ms633539(v=vs.85).aspx)
+        so the mouse cursor is removed from the screen to prevent any side effects.
+        """
+        # "steal the focus" if there is another active window
+        # otherwise it is already into the foreground and no action required
+        if not self.has_focus():
+            # Notice that we need to move the mouse out of the screen
+            # but we don't use the built-in methods of the class:
+            # self.mouse_move doesn't do the job well even with absolute=True
+            # self.move_mouse_input can't be used as it calls click_input->set_focus
+            mouse.move(coords=(-10000, 500))  # move the mouse out of screen to the left
+
+            # change active window
+            if self.is_minimized():
+                if self.was_maximized():
+                    self.maximize()
+                else:
+                    self.restore()
+            else:
+                win32gui.ShowWindow(self.handle, win32con.SW_SHOW)
+>           win32gui.SetForegroundWindow(self.handle)
+E           pywintypes.error: (0, 'SetForegroundWindow', 'No error message is available')
+
+..\AeronaveJCPL_Pytest\.venv\Lib\site-packages\pywinauto\controls\hwndwrapper.py:1319: error
+- Generated html report: file://host.lan/Data/AeroArena3D_QA/entrega/reporte_calidad_final.html -
+=========================== short test summary info ===========================
+FAILED test_preproduccion_aviones.py::test_01_estabilidad_ciclo_vida_y_recursos
+FAILED test_preproduccion_aviones.py::test_02_controles_vuelo_disparo_y_limites
+FAILED test_preproduccion_aviones.py::test_05_portabilidad_entorno_usuario_final
+=================== 3 failed, 2 passed in 106.93s (0:01:46) ===================
+**********************
+Windows PowerShell transcript end
+End time: 20261220213425
+**********************

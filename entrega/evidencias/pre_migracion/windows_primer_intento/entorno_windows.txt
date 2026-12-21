@@ -1,0 +1,12 @@
+﻿
+
+Caption        : Microsoft Windows 11 Pro
+Version        : 10.0.26200
+OSArchitecture : 64-bit
+
+
+
+SDKs instalados antes de la prueba:
+8.0.425 [C:\Program Files\dotnet\sdk]
+10.0.402 [C:\Program Files\dotnet\sdk]
+Visual Studio:

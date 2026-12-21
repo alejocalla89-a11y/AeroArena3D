@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- /tmp/aeroarena-qa-venv/bin/python
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.12', 'Platform': 'Linux-7.3.6-11-omarchy-x86_64-with-glibc2.44', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1'}}
+rootdir: /home/joel/Work/AeroArena3D
+plugins: html-4.2.0, metadata-3.1.1
+collecting ... collected 5 items / 4 deselected / 1 selected
+
+test_preproduccion_aviones.py::test_01_estabilidad_ciclo_vida_y_recursos 50 s; RSS 343.90 -> 368.95 MiB; delta 25.05 MiB
+PASSED
+
+- Generated html report: file:///home/joel/Work/AeroArena3D/entrega/reporte_estabilidad_linux.html -
+======================= 1 passed, 4 deselected in 50.82s =======================

@@ -1,0 +1,90 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261220213510
+Username: WIN-JJ1143PIIGV\joel
+RunAs User: WIN-JJ1143PIIGV\joel
+Configuration Name: 
+Machine: WIN-JJ1143PIIGV (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\WINDOWS\system32\WindowsPowerShell\v1.0\PowerShell.exe -NoProfile -ExecutionPolicy Bypass -File \\host.lan\Data\AeroArena3D_QA\run-final.ps1
+Process ID: 10704
+PSVersion: 5.1.26100.7920
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.7920
+BuildVersion: 10.0.26100.7920
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is \\host.lan\Data\AeroArena3D_QA\entrega\ejecucion_windows.txt
+es (from -r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 6)) (0.6.9)
+Requirement already satisfied: colorama>=0.4 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages
+(from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (0.4.6)
+Requirement already satisfied: iniconfig>=2 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (
+from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (2.3.1)
+Requirement already satisfied: packaging>=24 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages
+(from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (26.4)
+Requirement already satisfied: pluggy<2,>=1.6 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages
+ (from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages
+ (from pytest<10,>=8->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 1)) (2.21.0)
+Requirement already satisfied: jinja2>=3 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (fro
+m pytest-html<5,>=4->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 2)) (3.1.6)
+Requirement already satisfied: pytest-metadata>=2 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-pack
+ages (from pytest-html<5,>=4->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 2)) (3.1.1)
+Requirement already satisfied: six in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (from pywi
+nauto>=0.6.9->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 6)) (1.17.0)
+Requirement already satisfied: comtypes in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (from
+ pywinauto>=0.6.9->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 6)) (1.5.0)
+Requirement already satisfied: pywin32 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-packages (from
+pywinauto>=0.6.9->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 6)) (312)
+Requirement already satisfied: MarkupSafe>=2.0 in c:\users\joel\appdata\local\aeronavejcpl_pytest\.venv\lib\site-package
+s (from jinja2>=3->pytest-html<5,>=4->-r C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\requirements.txt (line 2)) (3.
+0.4)
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: C:\Users\joel\AppData\Local\AeronaveJCPL_Pytest\.venv\Scripts\python.exe -m pip install --upgra
+de pip
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\joel\AppData\Local\AeronaveJCPL_Pytest\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.10', 'Platform': 'Windows-11-10.0.26200-SP0', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1'}}
+rootdir: C:\Users\joel\AppData\Local\AeroArena3D_QA_Final
+plugins: html-4.2.0, metadata-3.1.1
+collecting ... collected 5 items
+
+test_preproduccion_aviones.py::test_01_estabilidad_ciclo_vida_y_recursos FAILED
+test_preproduccion_aviones.py::test_02_controles_vuelo_disparo_y_limites PASSED
+test_preproduccion_aviones.py::test_03_red_y_activacion_automatica_bots PASSED
+test_preproduccion_aviones.py::test_04_certificado_digital_instalador PASSED
+test_preproduccion_aviones.py::test_05_portabilidad_entorno_usuario_final PASSED
+
+================================== FAILURES ===================================
+__________________ test_01_estabilidad_ciclo_vida_y_recursos __________________
+
+exe_release_path = WindowsPath('C:/Users/joel/AppData/Local/AeroArena3D_QA_Final/dist/win-x64/AeroArena3D.exe')
+tmp_path = WindowsPath('C:/Users/joel/AppData/Local/Temp/pytest-of-joel/pytest-1/test_01_estabilidad_ciclo_vida0')
+
+    def test_01_estabilidad_ciclo_vida_y_recursos(exe_release_path, tmp_path):
+        game=session(exe_release_path,tmp_path,"TC01")
+        try:
+            started=time.monotonic(); time.sleep(3)
+            assert game.process.poll() is None, "Failed immediately"
+            info=psutil.Process(game.process.pid); initial=info.memory_info().rss/1024**2
+            time.sleep(max(0,50-(time.monotonic()-started)))
+            assert game.process.poll() is None, "Game exited before 50 seconds"
+            final=info.memory_info().rss/1024**2
+            record("TC01", {"seconds":50,"initial_mib":initial,"final_mib":final,"increase_mib":final-initial,"limit_mib":250})
+>           assert final-initial < 250, f"Memory increased {final-initial:.2f} MiB"
+E           AssertionError: Memory increased 549.44 MiB
+E           assert (601.41796875 - 51.9765625) < 250
+
+test_preproduccion_aviones.py:301: AssertionError
+- Generated html report: file://host.lan/Data/AeroArena3D_QA/entrega/reporte_calidad_final.html -
+=========================== short test summary info ===========================
+FAILED test_preproduccion_aviones.py::test_01_estabilidad_ciclo_vida_y_recursos
+=================== 1 failed, 4 passed in 155.82s (0:02:35) ===================
+**********************
+Windows PowerShell transcript end
+End time: 20261220213759
+**********************

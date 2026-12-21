@@ -1,0 +1,8 @@
+{
+  "host_humans": 2,
+  "host_bots": 4,
+  "client_humans": 2,
+  "client_bots": 4,
+  "client_bot_movement": true,
+  "bots_after_disconnect": 5
+}

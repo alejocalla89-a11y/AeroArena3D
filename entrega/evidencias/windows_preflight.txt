@@ -1,0 +1,10 @@
+﻿Windows: Microsoft Windows 11 Pro
+Version: 10.0.26200
+Architecture: 64-bit
+Video: Microsoft Remote Display Adapter, Red Hat VirtIO GPU DOD controller
+SDKs instalados:
+8.0.425 [C:\Program Files\dotnet\sdk]
+10.0.402 [C:\Program Files\dotnet\sdk]
+Python disponible:
+Python 3.12.10
+Visual Studio instalado:

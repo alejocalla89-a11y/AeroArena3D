@@ -1,0 +1,33 @@
+{
+  "port": 27015,
+  "autonomous_visual_percent": 97.18714285714285,
+  "bot_shots": 2,
+  "sala": [
+    {
+      "humans": 2,
+      "bots": 4,
+      "clients_reported": 2
+    },
+    {
+      "humans": 3,
+      "bots": 3,
+      "clients_reported": 3
+    },
+    {
+      "humans": 4,
+      "bots": 2,
+      "clients_reported": 4
+    },
+    {
+      "humans": 5,
+      "bots": 1,
+      "clients_reported": 5
+    },
+    {
+      "humans": 6,
+      "bots": 0,
+      "clients_reported": 6
+    }
+  ],
+  "bots_after_disconnect": 5
+}

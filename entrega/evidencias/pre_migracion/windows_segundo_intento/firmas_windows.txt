@@ -1,0 +1,16 @@
+﻿
+
+Path          : C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\dist\win-x64\AeroArena3D.exe
+Status        : Valid
+StatusMessage : Signature verified.
+Signer        : C=PE, O=Universidad Nacional de Juliaca, CN=AeroArena3D Equipo de Desarrollo
+Timestamp     : CN=Sectigo Public Time Stamping Signer R37, O=Sectigo Limited, S=Greater London, C=GB
+
+Path          : C:\Users\joel\AppData\Local\AeroArena3D_QA_Final\dist\Instalar_AeroArena3D.exe
+Status        : Valid
+StatusMessage : Signature verified.
+Signer        : C=PE, O=Universidad Nacional de Juliaca, CN=AeroArena3D Equipo de Desarrollo
+Timestamp     : CN=Sectigo Public Time Stamping Signer R37, O=Sectigo Limited, S=Greater London, C=GB
+
+
+

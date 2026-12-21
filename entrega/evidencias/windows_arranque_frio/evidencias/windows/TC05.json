@@ -1,0 +1,6 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "isolated_launch": true,
+  "sdk_required": false,
+  "installer_test": "Installation, launch and uninstall passed"
+}
