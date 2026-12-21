@@ -478,7 +478,8 @@ internal sealed partial class FullFlightGame : Game
         bool regainedFocus = IsActive && !wasActive;
         if (regainedFocus)
             ResetMouseLook(resetOrientation: false);
-        UpdateLook(mouse, !regainedFocus);
+        UpdateFlightControlInput(keyboard, mouse);
+        UpdateLook(mouse, !regainedFocus && !flightPointerMode);
         UpdateTurbo(keyboard, delta);
         UpdatePlayer(keyboard, delta);
         UpdateEnemies(delta);

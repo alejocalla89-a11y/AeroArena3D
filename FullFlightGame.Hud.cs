@@ -44,7 +44,7 @@ internal sealed partial class FullFlightGame : Game
         DrawBar(new Rectangle(120, 104, 175, 7),
             player.Airspeed / SpeedDisplayMaximum,
             player.Airspeed >= PlayerSpeedLimit ? Rgb(255, 177, 82) : Rgb(93, 197, 235));
-        // Keep flight HUD clean; controls reference lives in the Pause menu (ESC).
+        DrawFlightControls();
 
         float boostProgress = turboRemaining / Math.Max(0.1f, PlayerTurboDuration);
         DrawText(turboActive

@@ -251,6 +251,7 @@ internal sealed partial class FullFlightGame : Game
     {
         Restart();
         menuScreen = MenuScreen.Playing;
+        flightPointerMode = false;
         IsMouseVisible = false;
         ResetMouseLook(resetOrientation: true);
         audio?.PlayUi();
@@ -312,6 +313,7 @@ internal sealed partial class FullFlightGame : Game
     private void ResumeGame()
     {
         menuScreen = MenuScreen.Playing;
+        flightPointerMode = false;
         IsMouseVisible = false;
         ResetMouseLook(resetOrientation: false);
         audio?.PlayUi();
@@ -908,7 +910,7 @@ internal sealed partial class FullFlightGame : Game
                         menuSelection);
                     DrawMenuText("W/S MOTOR  A/D ALABEO  Q TURBO  CLIC IZQ DISPARO  R/CLIC DER RECARGA",
                         panelX + 50, panelY + 412, Rgb(146, 182, 200), 1);
-                    DrawMenuText("TAB FIJAR  ESPACIO MISIL  F BENGALAS  T ATRAS  F11 PANTALLA",
+                    DrawMenuText("TAB FIJAR  M MISIL  ESPACIO DISPARO  F3 CURSOR  F BENGALAS",
                         panelX + 50, panelY + 428, Rgb(146, 182, 200), 1);
                     DrawMenuText("ESC REANUDAR", panelX + 50, panelY + 452, Rgb(133, 170, 190), 1);
                     break;

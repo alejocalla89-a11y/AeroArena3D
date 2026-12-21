@@ -93,8 +93,8 @@ internal sealed partial class FullFlightGame : Game
 
     private void UpdatePlayer(KeyboardState keyboard, float delta)
     {
-        float rollInput = (keyboard.IsKeyDown(Keys.A) ? 1f : 0f)
-            - (keyboard.IsKeyDown(Keys.D) ? 1f : 0f);
+        float rollInput = (keyboard.IsKeyDown(Keys.A) || keyboard.IsKeyDown(Keys.Left) || pressedFlightControl == FlightControl.Left ? 1f : 0f)
+            - (keyboard.IsKeyDown(Keys.D) || keyboard.IsKeyDown(Keys.Right) || pressedFlightControl == FlightControl.Right ? 1f : 0f);
         float agility = PlayerDesign.Agility;
         float rollRate = RollRate * (0.75f + 0.25f * agility);
         if (rollInput != 0)
@@ -113,7 +113,7 @@ internal sealed partial class FullFlightGame : Game
         float speedLimit = turboActive
             ? PlayerTurboSpeed
             : PlayerSpeedLimit + (PlayerLevel - 1) * 2f;
-        if (keyboard.IsKeyDown(Keys.W) || turboActive)
+        if (keyboard.IsKeyDown(Keys.W) || keyboard.IsKeyDown(Keys.Up) || pressedFlightControl == FlightControl.Forward || turboActive)
         {
             if (player.Airspeed > speedLimit)
                 player.Airspeed = Math.Max(speedLimit, player.Airspeed - 32f * delta);
@@ -121,7 +121,7 @@ internal sealed partial class FullFlightGame : Game
                 player.Airspeed = Math.Min(player.Airspeed
                     + (turboActive ? 95f : 30f) * delta, speedLimit);
         }
-        else if (keyboard.IsKeyDown(Keys.S))
+        else if (keyboard.IsKeyDown(Keys.S) || keyboard.IsKeyDown(Keys.Down) || pressedFlightControl == FlightControl.Brake)
             player.Airspeed = Math.Max(18f, player.Airspeed - 34f * delta);
         else
             player.Airspeed = MathHelper.Lerp(player.Airspeed,
@@ -861,7 +861,7 @@ internal sealed partial class FullFlightGame : Game
         if (reloadPressed)
             StartReload();
 
-        bool missilePressed = keyboard.IsKeyDown(Keys.Space) && previousKeyboard.IsKeyUp(Keys.Space);
+        bool missilePressed = keyboard.IsKeyDown(Keys.M) && previousKeyboard.IsKeyUp(Keys.M);
         if (missilePressed && missileRecharge <= 0)
         {
             Aircraft? target = lockedTarget is { Alive: true }
@@ -887,7 +887,9 @@ internal sealed partial class FullFlightGame : Game
             return;
         }
 
-        if (mouse.LeftButton == ButtonState.Pressed && ammunition > 0 && fireCooldown <= 0)
+        bool firing = keyboard.IsKeyDown(Keys.Space) || pressedFlightControl == FlightControl.Fire
+            || (!flightPointerMode && mouse.LeftButton == ButtonState.Pressed);
+        if (firing && ammunition > 0 && fireCooldown <= 0)
         {
             Fire(player, GetAimDirection());
             ammunition--;
