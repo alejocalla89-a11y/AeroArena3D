@@ -1,0 +1,33 @@
+#----------------------------- Global Properties ----------------------------#
+
+/outputDir:bin/$(Platform)
+/intermediateDir:obj/$(Platform)
+/platform:DesktopGL
+/config:
+/profile:HiDef
+/compress:False
+
+#-------------------------------- References --------------------------------#
+
+
+#---------------------------------- Content ---------------------------------#
+
+#begin Effects/Aircraft.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Effects/Aircraft.fx
+
+#begin Effects/Terrain.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Effects/Terrain.fx
+
+#begin Effects/Post.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Effects/Post.fx
+
+#begin Effects/Bloom.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Effects/Bloom.fx
