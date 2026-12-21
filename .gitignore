@@ -1,0 +1,20 @@
+# .NET / MonoGame build outputs
+bin/
+obj/
+Jugar/
+.vs/
+*.user
+*.suo
+*.pdb
+
+# Large distribution packages (exceed GitHub 100 MB limit — upload via GitHub Releases)
+Instalar_AeroArena3D.exe
+AeroArena3D_Online.zip
+AeroArena3D.lnk
+*.msi
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
