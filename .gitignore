@@ -12,9 +12,19 @@ Instalar_AeroArena3D.exe
 AeroArena3D_Online.zip
 AeroArena3D.lnk
 *.msi
+dist/
+*.pfx
+*.p12
+*.key
+*.pem
+.venv/
+.pytest_cache/
+.ruff_cache/
 
 # OS / Editor junk
 .DS_Store
 Thumbs.db
 __pycache__/
 *.pyc
+
+*referencias
