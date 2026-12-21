@@ -1,0 +1,9 @@
+**
+!Shared/
+!Shared/**
+!Server/
+!Server/**
+Shared/bin/
+Shared/obj/
+Server/bin/
+Server/obj/
