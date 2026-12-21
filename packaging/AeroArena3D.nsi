@@ -1,4 +1,5 @@
 Unicode true
+SetCompressor /SOLID lzma
 Name "AeroArena3D 1.0.0"
 OutFile "${INSTALLER}"
 InstallDir "$LOCALAPPDATA\Programs\AeroArena3D"

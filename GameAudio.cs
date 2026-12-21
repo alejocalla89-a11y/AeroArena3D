@@ -1007,27 +1007,35 @@ internal sealed class GameAudio : IDisposable
     {
         (MusicTrack Track, string File)[] files =
         {
-            (MusicTrack.Intro, "intro_theme.wav"),
-            (MusicTrack.Lobby, "lobby_theme.wav"),
-            (MusicTrack.Combat, "combat_theme.wav"),
-            (MusicTrack.SnowCombat, "snow_theme.wav"),
-            (MusicTrack.SpaceCombat, "space_theme.wav"),
-            (MusicTrack.Boss, "boss_theme.wav"),
-            (MusicTrack.BossSnow, "boss_snow_theme.wav"),
-            (MusicTrack.BossSpace, "boss_space_theme.wav"),
-            (MusicTrack.WarpVictory, "warp_victory.wav")
+            (MusicTrack.Intro, "intro_theme"),
+            (MusicTrack.Lobby, "lobby_theme"),
+            (MusicTrack.Combat, "combat_theme"),
+            (MusicTrack.SnowCombat, "snow_theme"),
+            (MusicTrack.SpaceCombat, "space_theme"),
+            (MusicTrack.Boss, "boss_theme"),
+            (MusicTrack.BossSnow, "boss_snow_theme"),
+            (MusicTrack.BossSpace, "boss_space_theme"),
+            (MusicTrack.WarpVictory, "warp_victory")
         };
 
         string musicDir = Path.Combine(AppContext.BaseDirectory, "Assets", "Music");
-        foreach ((MusicTrack track, string file) in files)
+        foreach ((MusicTrack track, string name) in files)
         {
-            string fullPath = Path.Combine(musicDir, file);
-            if (!File.Exists(fullPath))
-                continue;
+            // La musica se distribuye en OGG (comprimida); se acepta WAV como alternativa.
+            string oggPath = Path.Combine(musicDir, name + ".ogg");
+            string wavPath = Path.Combine(musicDir, name + ".wav");
             try
             {
-                using FileStream stream = File.OpenRead(fullPath);
-                SoundEffect sfx = SoundEffect.FromStream(stream);
+                SoundEffect sfx;
+                if (File.Exists(oggPath))
+                    sfx = LoadOggSoundEffect(oggPath);
+                else if (File.Exists(wavPath))
+                {
+                    using FileStream stream = File.OpenRead(wavPath);
+                    sfx = SoundEffect.FromStream(stream);
+                }
+                else
+                    continue;
                 SoundEffectInstance inst = sfx.CreateInstance();
                 inst.IsLooped = true;
                 inst.Volume = 0f;
@@ -1041,6 +1049,37 @@ internal sealed class GameAudio : IDisposable
                 // Ignore missing/unreadable optional soundtrack file
             }
         }
+    }
+
+    // Decodifica un OGG Vorbis completo a PCM de 16 bits para crear un SoundEffect en bucle.
+    private static SoundEffect LoadOggSoundEffect(string path)
+    {
+        using var vorbis = new NVorbis.VorbisReader(path);
+        int channels = vorbis.Channels;
+        if (channels is < 1 or > 2)
+            throw new InvalidDataException($"OGG con {channels} canales no admitido: {path}");
+        long totalFloats = vorbis.TotalSamples * channels;
+        if (totalFloats <= 0 || totalFloats > int.MaxValue / 2)
+            throw new InvalidDataException($"Duracion OGG no valida: {path}");
+
+        var pcm = new byte[totalFloats * 2];
+        var buffer = new float[vorbis.SampleRate * channels];
+        int written = 0;
+        int read;
+        while ((read = vorbis.ReadSamples(buffer, 0, buffer.Length)) > 0)
+        {
+            for (int i = 0; i < read && written < pcm.Length; i++)
+            {
+                short sample = (short)(Math.Clamp(buffer[i], -1f, 1f) * short.MaxValue);
+                pcm[written++] = (byte)sample;
+                pcm[written++] = (byte)(sample >> 8);
+            }
+        }
+        // El conteo de muestras debe ser multiplo del tamano de bloque (2 bytes por canal).
+        int blockAlign = 2 * channels;
+        int length = written - written % blockAlign;
+        return new SoundEffect(pcm, 0, length, vorbis.SampleRate,
+            channels == 2 ? AudioChannels.Stereo : AudioChannels.Mono, 0, 0);
     }
 
     public void UpdateMusic(MusicTrack desired, float delta, bool ducked = false)

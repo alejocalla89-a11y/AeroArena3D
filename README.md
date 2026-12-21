@@ -153,19 +153,19 @@ comprobación adicional en un equipo sin IDE ni SDK, con firma del evaluador ext
 
 ## Créditos musicales
 
-Música de **Kevin MacLeod** ([incompetech.com](https://incompetech.com)), recortada en bucles y normalizada para el juego.
+Música de **Kevin MacLeod** ([incompetech.com](https://incompetech.com)), recortada en bucles, normalizada y comprimida en OGG Vorbis para el juego.
 Licencia: [Creative Commons: By Attribution 4.0](http://creativecommons.org/licenses/by/4.0/).
 
 | Pista en el juego | Archivo | Tema original |
 | :--- | :--- | :--- |
-| Intro | `intro_theme.wav` | "Heroic Age" |
-| Lobby / Hangar | `lobby_theme.wav` | "Gathering Darkness" |
-| Misión 01 — Valle Antiguo | `combat_theme.wav` | "Clash Defiant" |
-| Misión 02 — Cumbres Heladas | `snow_theme.wav` | "Strength of the Titans" |
-| Misión 03 — Singularidad Espacial | `space_theme.wav` | "Black Vortex" |
-| Jefe IRON VALKYRIE | `boss_theme.wav` | "Killers" |
-| Jefe GOLIATH DREADNOUGHT | `boss_snow_theme.wav` | "Crusade - Heavy Industry" |
-| Jefe HYPERION APEX | `boss_space_theme.wav` | "Final Battle of the Dark Wizards" |
-| Victoria / Salto Estelar | `warp_victory.wav` | "Hero Theme" |
+| Intro | `intro_theme.ogg` | "Heroic Age" |
+| Lobby / Hangar | `lobby_theme.ogg` | "Gathering Darkness" |
+| Misión 01 — Valle Antiguo | `combat_theme.ogg` | "Clash Defiant" |
+| Misión 02 — Cumbres Heladas | `snow_theme.ogg` | "Strength of the Titans" |
+| Misión 03 — Singularidad Espacial | `space_theme.ogg` | "Black Vortex" |
+| Jefe IRON VALKYRIE | `boss_theme.ogg` | "Killers" |
+| Jefe GOLIATH DREADNOUGHT | `boss_snow_theme.ogg` | "Crusade - Heavy Industry" |
+| Jefe HYPERION APEX | `boss_space_theme.ogg` | "Final Battle of the Dark Wizards" |
+| Victoria / Salto Estelar | `warp_victory.ogg` | "Hero Theme" |
 
 Cada tema: "<Título>" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/
