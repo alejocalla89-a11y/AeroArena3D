@@ -28,3 +28,6 @@ __pycache__/
 *.pyc
 
 *referencias
+
+# Evidencias que genera cada ejecucion local de pytest (las oficiales estan en entrega/evidencias/windows y linux)
+/entrega/evidencias/TC0*
