@@ -34,6 +34,7 @@
 @media (prefers-reduced-motion:no-preference){.slide.active .body,.slide.active .slide-head{animation:slidein .24s ease-out}@keyframes slidein{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}}
 @media (max-aspect-ratio: 6/5){:root{--u:clamp(8.5px,1.7vw,12px);--pad:5vw}body{overflow:auto}#deck{height:auto;min-height:100dvh}.slide{position:relative;inset:auto;min-height:100dvh;height:auto;overflow:visible;padding:calc(var(--u)*3) var(--pad) 76px;grid-template-rows:auto auto auto}.cover{min-height:100dvh}.cover-art{inset:0 0 0 0;opacity:.4}.cover-art .mark{width:42%;top:5%;right:7%;opacity:.4}.cover-content{width:100%;padding:32px var(--pad) 90px;gap:14px}.cover h1{font-size:calc(var(--u)*5.1)}.cover h1 span{font-size:calc(var(--u)*3.1)}.cover .title-small{max-width:95%}.members{grid-template-columns:1fr}.body,.split,.split.wide,.split.reverse,.agenda,.memory,.arch,.sim-layout,.deliver-grid,.closing .body{grid-template-columns:1fr;align-content:start}.body{gap:26px}.scoreboard{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}.aaa{grid-template-columns:1fr}.stage:not(:last-child)::after{display:none}.method-band,.duo-shots{grid-template-columns:1fr}.shot img,.shot.tall img,.shot.tight img,.duo-shots img,.sim-detail .shot img{max-height:none}.timeline{grid-template-columns:1fr 1fr}.foot-pair{flex-direction:column;align-items:stretch}.nav{height:54px;padding:0 5vw;gap:6px}.keyboard-hint{display:none}.nav-label{font-size:10px}.nav-label img{width:28px;height:28px}.result-table{font-size:11px}.result-table th{font-size:9px}.result-table td:last-child{font-size:10px}.result-table td{padding:7px 3px}.cover .uni-logo{width:160px}.barrow{grid-template-columns:96px 1fr}.axis-label,.chart-legend{margin-left:0;padding-left:0}.axis-label{margin-left:107px}.nav-controls button{min-width:34px;min-height:32px}.nav-controls .full{display:none}.closing-hero{display:none}}
 @media print{@page{size:landscape;margin:0}html,body{height:auto;overflow:visible;background:#fff;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact}#deck{height:auto}.slide,.slide.active{display:grid!important;position:relative;inset:auto;width:100vw;height:56.25vw;min-height:0;max-height:none;break-after:page;page-break-after:always;overflow:hidden;--u:1vw}.nav{display:none}.slide-page{display:none}.slide:last-child{break-after:auto;page-break-after:auto} .cover{padding:0}.sim-button{display:none}}
+.aws-figure{margin:0;display:grid;min-height:0;align-content:center}.aws-figure svg{width:100%;height:auto;max-height:calc(var(--u)*36);display:block;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #00101b25}
 </style>
 </head>
 <body>
@@ -105,6 +106,94 @@
   .\dist\win-x64\AeroArena3D.exe</pre></div><figure class="shot tall"><img data-asset="signature" alt="Captura de PowerShell con ambas firmas en estado Valid y bibliotecas cargadas"><figcaption>Verificación real en Windows: firma válida y sello de tiempo presente.</figcaption></figure></div>
  <footer class="source">Fuente: evidencias/windows/TC04.json y Firma_instalador_detalle.png · packaging/build-release.sh.</footer>
 </section>
+<section class="slide light" data-title="Arquitectura en AWS" data-unnumbered id="arquitectura-aws" aria-label="Arquitectura en AWS (sin numerar)">
+ <header class="slide-head"><div class="head-row"><span class="kicker">Despliegue en la nube</span><span class="section-marker">Infraestructura AWS</span></div><h2>Arquitectura de despliegue en AWS</h2><p class="sub">El servidor dedicado PvP corre en ECS Fargate en dos zonas; S3 distribuye el instalador y CloudWatch, Auto Scaling, SNS y Budgets vigilan la operación y el costo.</p></header>
+ <div class="body"><figure class="aws-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" role="img" aria-labelledby="awsTitle awsDesc" class="aws-svg">
+<title id="awsTitle">Arquitectura de AeroArena3D en AWS us-east-1</title>
+<desc id="awsDesc">El jugador se conecta por UDP 27015 a través del Internet Gateway a dos tareas de ECS Fargate en dos zonas. S3 aloja el sitio y el instalador, ECR la imagen del servidor e IAM sus roles. CloudWatch recibe logs y dispara alarmas a Auto Scaling y SNS; AWS Budgets avisa costos por SNS al correo.</desc>
+<defs>
+<marker id="aws-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a6ea8"/></marker>
+<style>
+.aws-svg{font-family:'Noto Sans','DejaVu Sans',Arial,sans-serif}
+.aws-svg .n rect{stroke-width:1.6}
+.aws-svg .n text{font-size:12.5px;fill:#1d2733;text-anchor:middle}
+.aws-svg .n text .t{font-weight:700}
+.aws-svg .yel rect{fill:#fff3cf;stroke:#d39b1d}
+.aws-svg .pur rect{fill:#f1e8ff;stroke:#8f5be8}
+.aws-svg .org rect{fill:#ffe6d0;stroke:#e0761a}
+.aws-svg .grn rect{fill:#e3f3dd;stroke:#55a443}
+.aws-svg .red rect{fill:#fde4e7;stroke:#d4455b}
+.aws-svg .pnk rect{fill:#fde4f1;stroke:#d23d8e}
+.aws-svg .e{fill:none;stroke:#4a6ea8;stroke-width:1.5;marker-end:url(#aws-arrow)}
+.aws-svg .dash{stroke-dasharray:7 5}
+.aws-svg .dot{stroke-dasharray:2 4;stroke:#6b7b8c}
+.aws-svg .lbl{font-size:11.5px;fill:#2f3b48;text-anchor:middle;paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}
+.aws-svg .box-title{font-size:13px;font-weight:700;fill:#1d2733}
+</style>
+</defs>
+<rect width="1600" height="520" fill="#ffffff"/>
+
+<!-- Contenedores -->
+<rect x="285" y="14" width="1090" height="496" rx="14" fill="none" stroke="#2b3440" stroke-width="2.2"/>
+<text x="300" y="38" class="box-title" style="font-size:16px">AWS · us-east-1</text>
+<rect x="335" y="52" width="675" height="254" rx="10" fill="#faf7ff" stroke="#8f5be8" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="350" y="74" class="box-title">VPC 10.0.0.0/16 · Security Group: UDP 27015 público, TCP 8080 solo interno</text>
+<rect x="545" y="86" width="452" height="210" rx="10" fill="#fffaf5" stroke="#e0761a" stroke-width="2"/>
+<text x="558" y="106" class="box-title">ECS Fargate · cluster aeroarena · servicio servidor (mín. 2, máx. 6)</text>
+<rect x="690" y="114" width="200" height="84" rx="8" fill="none" stroke="#7d8896" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="702" y="133" class="box-title" style="font-size:12px">Zona B · subred pública</text>
+<rect x="690" y="204" width="200" height="84" rx="8" fill="none" stroke="#7d8896" stroke-width="1.6" stroke-dasharray="2 4"/>
+<text x="702" y="221" class="box-title" style="font-size:12px">Zona A · subred pública</text>
+
+<!-- Flechas -->
+<path class="e" d="M170 230 L358 222"/>
+<text class="lbl" x="262" y="217">UDP 27015</text>
+<path class="e" d="M440 214 L703 168"/>
+<path class="e" d="M440 228 L703 254"/>
+<path class="e dash" d="M310 330 L132 258"/>
+<text class="lbl" x="240" y="288">instala .exe</text>
+<path class="e" d="M170 344 L308 344"/>
+<text class="lbl" x="238" y="337">HTTP: descarga</text><text class="lbl" x="238" y="358">el instalador</text>
+<path class="e dash" d="M170 410 L308 362"/>
+<text class="lbl" x="224" y="381">aws s3 cp</text>
+<path class="e" d="M170 424 L308 418"/>
+<text class="lbl" x="242" y="436">docker push</text>
+<path class="e dash" d="M510 404 C 640 380, 760 336, 778 286"/>
+<text class="lbl" x="660" y="366">imagen</text>
+<path class="e dash" d="M495 390 C 600 330, 600 200, 703 180"/>
+<path class="e dot" d="M510 470 C 700 460, 830 366, 838 286"/>
+<path class="e dot" d="M500 456 C 640 430, 630 190, 703 160"/>
+<path class="e" d="M877 166 L1028 204"/>
+<path class="e" d="M877 254 L1028 226"/>
+<text class="lbl" x="955" y="236">logs</text>
+<path class="e" d="M1200 208 L1248 208"/>
+<text class="lbl" x="1224" y="198">alarma</text>
+<path class="e dash" d="M1302 188 C 1302 118, 960 110, 879 148"/>
+<text class="lbl" x="1085" y="124">sube/baja tareas</text>
+<path class="e" d="M1170 240 L1258 318"/>
+<text class="lbl" x="1236" y="268">alarma</text>
+<path class="e dash" d="M1200 410 L1278 362"/>
+<text class="lbl" x="1306" y="402">aviso de costo</text>
+<path class="e" d="M1350 340 L1398 340"/>
+
+<!-- Nodos -->
+<g class="n yel"><rect x="20" y="204" width="150" height="54" rx="10"/><text x="95" y="224"><tspan class="t">Jugador</tspan><tspan x="95" dy="15">Cliente AeroArena3D</tspan><tspan x="95" dy="15">(Windows)</tspan></text></g>
+<g class="n yel"><rect x="20" y="322" width="150" height="44" rx="10"/><text x="95" y="340"><tspan class="t">Docente / usuario</tspan><tspan x="95" dy="15">navegador</tspan></text></g>
+<g class="n yel"><rect x="20" y="396" width="150" height="44" rx="10"/><text x="95" y="414"><tspan class="t">Desarrollador</tspan><tspan x="95" dy="15">Terraform + Docker</tspan></text></g>
+<g class="n pur"><rect x="358" y="200" width="82" height="44" rx="10"/><text x="399" y="218"><tspan class="t">Internet</tspan><tspan x="399" dy="15" class="t">Gateway</tspan></text></g>
+<g class="n org"><rect x="705" y="139" width="172" height="54" rx="10"/><text x="791" y="158"><tspan class="t">Tarea 2</tspan><tspan x="791" dy="14">Servidor dedicado PvP</tspan><tspan x="791" dy="14">UDP 27015 / salud 8080</tspan></text></g>
+<g class="n org"><rect x="705" y="229" width="172" height="54" rx="10"/><text x="791" y="248"><tspan class="t">Tarea 1</tspan><tspan x="791" dy="14">Servidor dedicado PvP</tspan><tspan x="791" dy="14">UDP 27015 / salud 8080</tspan></text></g>
+<g class="n grn"><rect x="310" y="318" width="200" height="54" rx="10"/><text x="410" y="338"><tspan class="t">S3 (sitio web)</tspan><tspan x="410" dy="15">index.html +</tspan><tspan x="410" dy="15">Instalar_AeroArena3D.exe</tspan></text></g>
+<g class="n grn"><rect x="310" y="386" width="200" height="54" rx="10"/><text x="410" y="406"><tspan class="t">ECR</tspan><tspan x="410" dy="15">aeroarena-servidor</tspan><tspan x="410" dy="15">imagen 1.0.0 (escaneo al subir)</tspan></text></g>
+<g class="n red"><rect x="310" y="446" width="200" height="54" rx="10"/><text x="410" y="466"><tspan class="t">IAM</tspan><tspan x="410" dy="15">rol de ejecución (ECR + logs)</tspan><tspan x="410" dy="15">rol de tarea (métricas)</tspan></text></g>
+<g class="n pnk"><rect x="1030" y="186" width="170" height="54" rx="10"/><text x="1115" y="206"><tspan class="t">CloudWatch</tspan><tspan x="1115" dy="15">logs /aeroarena/servidor</tspan><tspan x="1115" dy="15">panel + alarmas</tspan></text></g>
+<g class="n org"><rect x="1250" y="188" width="104" height="44" rx="10"/><text x="1302" y="206"><tspan class="t">Application</tspan><tspan x="1302" dy="15" class="t">Auto Scaling</tspan></text></g>
+<g class="n red"><rect x="1030" y="392" width="170" height="44" rx="10"/><text x="1115" y="410"><tspan class="t">AWS Budgets</tspan><tspan x="1115" dy="15">alerta al 80% de USD 20</tspan></text></g>
+<g class="n pnk"><rect x="1232" y="318" width="118" height="44" rx="10"/><text x="1291" y="336"><tspan class="t">SNS</tspan><tspan x="1291" dy="15">aeroarena-alertas</tspan></text></g>
+<g class="n yel"><rect x="1400" y="318" width="186" height="44" rx="10"/><text x="1493" y="336"><tspan class="t">Correo</tspan><tspan x="1493" dy="15">slim123so675@gmail.com</tspan></text></g>
+</svg></figure></div>
+ <footer class="source">Fuente: diagrama de infraestructura del equipo (Terraform + Docker) · región us-east-1.</footer>
+</section>
 <section class="slide light" data-title="Portabilidad TC-05" id="diapositiva-10" aria-label="Diapositiva 10: Portabilidad TC-05">
  <header class="slide-head"><div class="head-row"><span class="kicker">Bloque 4 · TC-05</span><span class="section-marker">Instalabilidad y portabilidad</span></div><h2>El cliente incluye el runtime y sus recursos</h2><p class="sub">Publicación Windows x64 autocontenida, instalador NSIS y prueba de ejecución con rutas del SDK aisladas.</p></header>
  <div class="body split wide"><figure class="shot tall"><img data-asset="installed" alt="Juego AeroArena3D ejecutado luego de instalarlo en Windows"><figcaption>TC-05: videojuego iniciado desde el directorio de instalación Windows.</figcaption></figure><div class="stack"><div class="package-flow"><div class="package-step"><div class="label">Instalar</div><p>NSIS y accesos directos</p></div><div class="package-step"><div class="label">Ejecutar</div><p>Arranque y cierre 0</p></div><div class="package-step"><div class="label">Desinstalar</div><p>Eliminación del ejecutable</p></div></div><div><h3>Bibliotecas cargadas desde el portable</h3><p class="small mono" style="margin-top:.55em">coreclr.dll · clrjit.dll<br>hostfxr.dll · SDL2.dll · openal.dll</p></div><div class="callout">PATH limitado a System32, DOTNET_ROOT inexistente. La ejecución aislada aprobó.</div><div class="callout warn">La VM tenía SDK instalado. El acta firmada y la comprobación en un equipo limpio siguen pendientes de aceptación externa.</div></div></div>
@@ -143,13 +232,15 @@ const prev = document.getElementById('prev');
 const next = document.getElementById('next');
 const full = document.getElementById('full');
 let current = 0;
-const fromHash = () => {const m = location.hash.match(/^#diapositiva-(\d+)$/); return m ? Math.min(slides.length-1,Math.max(0,Number(m[1])-1)) : 0;};
+// Las diapositivas con data-unnumbered no cuentan en la numeracion; la URL usa el id de cada una.
+const numbered = slides.filter(s=>!s.hasAttribute('data-unnumbered'));
+const fromHash = () => {const i = slides.findIndex(s=>'#'+s.id===location.hash); return i>=0 ? i : 0;};
 function show(index,updateHash=true){
  current=Math.min(slides.length-1,Math.max(0,index));
  slides.forEach((s,i)=>{ s.classList.toggle('active',i===current);s.setAttribute('aria-hidden',i===current?'false':'true');s.inert=i!==current; });
- count.textContent=`${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;title.textContent=slides[current].dataset.title;
+ const n=numbered.indexOf(slides[current]);count.textContent=n<0?'':`${String(n+1).padStart(2,'0')} / ${String(numbered.length).padStart(2,'0')}`;title.textContent=slides[current].dataset.title;
  progress.style.width=`${(current+1)/slides.length*100}%`;prev.disabled=current===0;next.disabled=current===slides.length-1;
- if(updateHash && location.hash!==`#diapositiva-${current+1}`) history.replaceState(null,'',`#diapositiva-${current+1}`);
+ if(updateHash && location.hash!==`#${slides[current].id}`) history.replaceState(null,'',`#${slides[current].id}`);
  if(matchMedia('(max-aspect-ratio: 6/5)').matches) window.scrollTo({top:0,behavior:'instant'});
 }
 prev.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));
